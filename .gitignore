@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.local
+.env*
+*.log
+*.tsbuildinfo
+.DS_Store
+.vscode/
+.idea/
+test-results/
+playwright-report/
+Open-Neon.html

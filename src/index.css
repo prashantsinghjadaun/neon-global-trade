@@ -1,0 +1,232 @@
+@import 'tailwindcss';
+@import './styles/contact.css';
+@import './styles/operations.css';
+@import './styles/catalogue.css';
+@import './styles/header.css';
+@import './styles/hero.css';
+
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: Inter, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: Manrope, Inter, Arial, sans-serif;
+  --color-ink: #0b1c37;
+  --color-primary: #115aec;
+  --color-muted: #50617a;
+  --color-cloud: #f3f7fc;
+  --color-stroke: #dbe3ee;
+  --color-aqua: #41e0dc;
+}
+
+@layer base {
+  :root {
+    --bar: 82px;
+    --space: clamp(72px, 7vw, 106px);
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--bar);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  .wordmark {
+    font-family: var(--font-display);
+    letter-spacing: -0.04em;
+    font-weight: 760;
+    line-height: 1.15;
+  }
+  h2 {
+    font-size: clamp(34px, 3.15vw, 48px);
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 21px;
+    letter-spacing: -0.025em;
+  }
+  p {
+    line-height: 1.65;
+  }
+  button,
+  a,
+  select,
+  label:has([type='radio']),
+  summary {
+    cursor: pointer;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  svg {
+    flex-shrink: 0;
+    stroke-width: 1.85;
+  }
+  :focus-visible {
+    outline: 3px solid #007ac4;
+    outline-offset: 4px;
+  }
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+  input,
+  textarea,
+  select {
+    min-width: 0;
+  }
+  @media (max-width: 959px) {
+    :root {
+      --bar: 70px;
+    }
+  }
+  @media (max-width: 639px) {
+    :root {
+      --bar: 64px;
+      --space: 56px;
+    }
+    h2 {
+      font-size: 31px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    width: min(88%, 1300px);
+    margin-inline: auto;
+  }
+  .section {
+    padding-block: var(--space);
+  }
+  .btn {
+    display: inline-flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    min-height: 52px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 620;
+    line-height: 1.35;
+    white-space: nowrap;
+    letter-spacing: -0.018em;
+  }
+  .btn-blue {
+    background: var(--color-primary);
+    color: white;
+  }
+  .btn-blue:hover {
+    background: #0048c9;
+  }
+  .btn-glass {
+    background: #091e393b;
+    border: 1px solid #ffffffb3;
+    color: white;
+  }
+  .btn-glass:hover {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn svg,
+  .text-link svg {
+    stroke-width: 2.1;
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    color: #0955e5;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .text-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 12px;
+    font-weight: 730;
+    color: var(--color-primary);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 34px;
+    height: 3px;
+    background: currentColor;
+  }
+  .heading .eyebrow {
+    margin-bottom: 15px;
+  }
+  .error {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-top: 5px;
+    color: #b42819;
+  }
+  .photo-fallback {
+    display: grid;
+    place-items: center;
+    background: #193a61;
+    color: white;
+  }
+  .dark :focus-visible,
+  footer :focus-visible,
+  .hero :focus-visible {
+    outline-color: var(--color-aqua);
+  }
+  @media (max-width: 1150px) {
+    .shell {
+      width: 92%;
+    }
+  }
+  @media (max-width: 639px) {
+    .shell {
+      width: calc(100% - 40px);
+    }
+    .eyebrow {
+      font-size: 11px;
+    }
+  }
+}
