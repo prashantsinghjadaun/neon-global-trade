@@ -6,7 +6,7 @@ import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 
-const widths = [320, 360, 390, 768, 1024, 1280, 1440]
+const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
 
 async function checkLayout(page) {
@@ -123,6 +123,7 @@ async function checkQuote(page) {
   const slide = page.locator('#home [data-slide]')
   assert.equal(await slide.getAttribute('data-slide'), '1')
   const height = (await slide.boundingBox()).height
+  const suggestion = { sea: 'City or port', air: 'City or airport', land: 'City or address' }
   for (const [direction, number, image] of [
     ['Next', '2', 'air'], ['Next', '3', 'land'], ['Next', '1', 'sea'],
     ['Previous', '3', 'land'], ['Next', '1', 'sea'],
@@ -130,6 +131,9 @@ async function checkQuote(page) {
     await page.getByRole('button', { name: direction + ' slide' }).click()
     assert.equal(await slide.getAttribute('data-slide'), number)
     await slide.locator('img.' + image + '[aria-hidden=false]').waitFor()
+    for (const id of ['#origin', '#destination']) {
+      assert.equal(await page.locator(id).getAttribute('placeholder'), suggestion[image])
+    }
     assert.equal((await slide.boundingBox()).height, height, 'Slide height stays stable')
   }
 
@@ -299,6 +303,75 @@ async function checkLinksAndDialogs(page) {
   }
 }
 
+async function checkDiscovery(page, width) {
+  const services = page.locator('.service-card')
+  await services.nth(1).focus()
+  assert.equal(await services.nth(1).getAttribute('data-active'), 'true')
+  if (width > 840) {
+    await services.first().hover()
+    assert.equal(await services.first().getAttribute('data-active'), 'true')
+    const photo = services.first().locator('.service-photo')
+    assert.equal(await photo.evaluate((el) => globalThis.getComputedStyle(el).opacity), '1')
+  }
+
+  const filters = page.locator('.product-filters button')
+  const categories = page.locator('.product-card')
+  const all = await categories.allTextContents()
+  assert.equal(all.length, 8)
+  const groups = []
+  for (const [name, count] of [['Materials', 2], ['Equipment', 3], ['Finished goods', 3]]) {
+    const button = page.getByRole('button', { name, exact: true })
+    await button.press('Enter')
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    assert.equal(await categories.count(), count)
+    groups.push(...await categories.allTextContents())
+  }
+  assert.deepEqual(groups.sort(), all.sort(), 'Each category belongs to one group')
+  await categories.first().click()
+  const dialog = page.getByRole('dialog')
+  await dialog.waitFor()
+  assert.equal(await dialog.locator('h2').innerText(), 'Textiles & garments')
+  assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  assert.equal(await categories.count(), 3)
+  await filters.first().click()
+  assert.equal(await categories.count(), 8)
+
+  const stages = page.locator('.chain button')
+  assert.equal(await stages.count(), 8)
+  assert.equal(await page.locator('.timeline li').count(), 6)
+  const records = new Set()
+  for (const button of await stages.all()) {
+    await button.press('Space')
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('.chain [aria-pressed=true]').count(), 1)
+    const detail = page.locator('#chain-detail')
+    const title = await detail.locator('h3').innerText()
+    assert.ok((await button.textContent()).includes(title))
+    records.add(await detail.locator('div').innerText())
+  }
+  assert.equal(records.size, 8, 'Each stage has its own record')
+}
+
+async function checkNetwork(page, reduced) {
+  assert.match(await page.locator('#network figcaption').innerText(), /illustrative/i)
+  for (const party of ['Buyer', 'Supplier', 'Partnership']) {
+    await page.locator(`[data-party="${party}"] button`).focus()
+    const trace = page.locator(`[data-trace="${party}"]`)
+    const signal = await trace.locator('.route-signal').evaluate(
+      (el) => globalThis.getComputedStyle(el).animationName,
+    )
+    assert.equal(signal, reduced ? 'none' : 'follow-route')
+    if (reduced) {
+      const point = await trace.locator('.network-point').evaluate(
+        (el) => globalThis.getComputedStyle(el).backgroundColor,
+      )
+      assert.equal(point, 'rgb(255, 107, 21)', 'Focus still highlights a route in reduced motion')
+    }
+  }
+}
+
 async function checkAccessibility(page) {
   const { violations } = await new AxeBuilder({ page }).analyze()
   assert.deepEqual(
@@ -337,6 +410,8 @@ try {
     await checkLayout(page)
     if (width === 390 || width === 1440) {
       if (baseURL.startsWith('http')) await checkAccessibility(page)
+      await checkDiscovery(page, width)
+      await checkNetwork(page, true)
       if (width === 390) await checkMobile(page)
       else {
         await checkLinksAndDialogs(page)
@@ -350,6 +425,7 @@ try {
   log('Testing normal motion and history navigation')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await checkFragments(page, baseURL, 1440)
+  await checkNetwork(page, false)
   await page.setViewportSize({ width: 390, height: 844 })
   await checkFragments(page, baseURL, 390)
   assert.deepEqual(errors, [], 'Browser errors')
