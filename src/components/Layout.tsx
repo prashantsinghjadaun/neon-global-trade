@@ -124,13 +124,13 @@ export function Header({ enquire }: { enquire: Enquire }) {
             ))}
           </nav>
           <button
-            className="btn btn-blue header-action"
+            className="btn btn-dark header-action"
             onClick={() => {
               setOpen(false)
               enquire({ type: 'General enquiry' })
             }}
           >
-            Business Enquiry <ArrowUpRight size={18} />
+            Business enquiry <ArrowUpRight size={18} />
           </button>
         </div>
       </header>

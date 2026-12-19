@@ -1,60 +1,96 @@
-import { ArrowUpRight, MessagesSquare } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { approach, network } from '../data/operations'
 import type { Enquire } from '../data/trade'
 import { Heading, Photo } from './Shared'
+import '../styles/network.css'
+
+// The points are percentages of the illustration, independent of geographic coordinates.
+const routes = {
+  Buyer: { label: 'Buyer', x: 17, y: 60, path: 'M17 60 Q42 -24 80 43' },
+  Supplier: { label: 'Supplier', x: 80, y: 43, path: 'M80 43 Q58 42 54 72' },
+  Partnership: { label: 'Partner', x: 54, y: 72, path: 'M54 72 Q42 45 17 60' },
+}
+
+function TradeMap() {
+  return (
+    <figure className="network-figure">
+      <div className="network-map" aria-hidden="true">
+        <Photo image="network" alt="" />
+        {network.map(({ type }) => {
+          const { label, x, y, path } = routes[type]
+          return (
+            <div key={type} data-trace={type}>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d={path} />
+                <path className="route-signal" d={path} pathLength="1" />
+              </svg>
+              <span className="network-point" style={{ left: x + '%', top: y + '%' }}>
+                {label}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <figcaption>
+        Illustrative routes only. Markers do not represent verified coverage or office locations.
+      </figcaption>
+    </figure>
+  )
+}
 
 export function Network({ enquire }: { enquire: Enquire }) {
   return (
     <>
-      <section data-section="13" data-nav="network" id="network" className="section dark network">
-        <Photo
-          image="network"
-          className="network-photo"
-          alt="City lights tracing the curvature of Earth at sunrise"
-        />
-        <div className="shell">
+      <section data-section="13" data-nav="network" id="network" className="section bg-cloud">
+        <div className="shell network-layout">
           <Heading label="Global network" title="Global buyers & suppliers" />
-          <div className="feature-grid">
+          <TradeMap />
+          <ul className="network-options">
             {network.map(({ title, copy, type }) => (
-              <div key={type}>
+              <li key={type} data-party={type}>
                 <h3>{title}</h3>
                 <p>{copy}</p>
                 <button className="text-link" onClick={() => enquire({ type })}>
-                  {type === 'Partnership' ? 'Become a business partner' : type + ' enquiry'}{' '}
+                  {type} enquiry
                   <ArrowUpRight size={17} />
                 </button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
       <section data-section="14" data-nav="about" id="about" className="section shell">
-        <Heading label="About us" title="Why businesses choose Neon" />
-        <div className="feature-grid">
+        <div className="about-intro">
+          <Heading label="About us" title="Why businesses choose Neon" />
+          <p>
+            Neon helps international buyers and suppliers plan purchases, prepare trade documents
+            and arrange freight from collection to delivery.
+          </p>
+        </div>
+        <ul className="about-points">
           {approach.map(({ title, copy, icon: Icon }) => (
-            <div key={title}>
-              <Icon />
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </div>
+            <li key={title}>
+              <Icon size={26} aria-hidden="true" />
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-      <section data-section="15" id="feedback" className="feedback">
-        <div className="shell">
-          <MessagesSquare size={40} />
-          <div>
-            <Heading label="Building trust worldwide" title="Customer & partner feedback" />
-            <p>
-              We invite buyers, suppliers and partners to share their experience after delivery. Before
-              publishing a review, we check the order details and ask the author for permission.
-            </p>
-            <p className="review-note">No verified testimonials have been supplied yet.</p>
-          </div>
-          <button className="btn btn-blue" onClick={() => enquire({ type: 'Feedback' })}>
-            Share feedback <ArrowUpRight size={18} />
-          </button>
+      <section data-section="15" id="feedback" className="shell review-invite">
+        <Heading label="Building trust" title="Customer & partner feedback" />
+        <div>
+          <p>
+            After delivery, tell us what worked and what could improve. We check the order details
+            and ask your permission before publishing a review.
+          </p>
+          <p className="review-note">No verified reviews are available yet.</p>
         </div>
+        <button className="btn btn-primary" onClick={() => enquire({ type: 'Feedback' })}>
+          Share feedback <ArrowUpRight size={18} />
+        </button>
       </section>
     </>
   )

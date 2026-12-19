@@ -156,7 +156,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
 
   const { type, route, topic, productCategory, cargoType } = context
   return (
-    <section id="contact" data-nav="contact" data-section="16" className="section">
+    <section id="contact" data-nav="contact" data-section="16" className="section bg-cloud">
       <div className="shell contact-layout">
         <div className="contact-copy">
           <Heading label="Global business enquiry" title="Ready to start your global trade journey?" />
@@ -180,7 +180,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
               <CheckCircle2 size={38} />
               <h3>Saved on this device</h3>
               <p>Nothing was sent to Neon. On a shared device, delete your saved entry below.</p>
-              <button className="btn btn-blue" onClick={() => begin({ type: 'Business quote' })}>
+              <button className="btn btn-primary" onClick={() => begin({ type: 'Business quote' })}>
                 New enquiry <ArrowRight size={18} />
               </button>
             </div>
@@ -189,8 +189,8 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
               <h3>Business enquiry</h3>
               <p className="local-note">
                 <HardDrive size={19} />
-                Internship demo. Use sample data for all fields. Enquiries stay in this browser and
-                are never sent externally. Delete saved entries on shared devices.
+                Use sample data for this demo. Enquiries stay in this browser. Nothing is sent to
+                Neon. Delete saved entries on shared devices.
               </p>
               {route &&
                 contextLine('route', `${route.mode} · ${route.origin} → ${route.destination}`, {
@@ -226,7 +226,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
                 </label>
                 {field('requirement')}
                 {field('message')}
-                <button className="btn btn-blue full" type="submit">
+                <button className="btn btn-primary full" type="submit">
                   Save enquiry locally <Save size={18} />
                 </button>
               </form>

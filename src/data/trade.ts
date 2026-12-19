@@ -29,7 +29,8 @@ export const modes = [
     image: 'sea',
     alt: 'A loaded container ship leaving port in the morning light',
     title: ['Global trade,', 'made simple'],
-    copy: 'Neon connects buyers and suppliers worldwide through sourcing, freight and customs services.',
+    copy: 'Neon helps importers and exporters source goods, arrange freight and clear customs.',
+    location: 'City or port',
   },
   {
     name: 'Air',
@@ -37,8 +38,9 @@ export const modes = [
     icon: Plane,
     image: 'air',
     alt: 'Air freight pallets beside a cargo plane at dawn',
-    title: ['Air freight,', 'on your terms'],
-    copy: 'Compare flight schedules, cargo limits and delivery windows for shipments that can’t wait.',
+    title: ['Air freight,', 'on schedule'],
+    copy: 'Compare flight schedules, cargo limits and delivery windows for time-sensitive shipments.',
+    location: 'City or airport',
   },
   {
     name: 'Land',
@@ -47,7 +49,8 @@ export const modes = [
     image: 'land',
     alt: 'A truck hauling a blue trailer through the mountains',
     title: ['By road,', 'door to door'],
-    copy: 'Plan collection, border handovers and final delivery with road transport that fits your cargo.',
+    copy: 'Plan pickup, border crossings and final delivery for full or partial truckloads.',
+    location: 'City or address',
   },
 ] as const
 
@@ -82,8 +85,9 @@ export const services = [
   {
     ...modes[0],
     title: modes[0].service,
+    scope: 'Full and shared container loads',
     summary:
-      'Compare full-container and shared-container space for port-to-port or door-to-door shipping.',
+      'Compare container space and sailing dates for port-to-port or door-to-door delivery.',
     details: [
       'Departure and arrival ports',
       'Cargo volume and packing method',
@@ -93,8 +97,9 @@ export const services = [
   {
     ...modes[1],
     title: modes[1].service,
+    scope: 'Urgent and high-value shipments',
     summary:
-      'Match urgent or high-value shipments with available flights and ground handling arrangements.',
+      'Plan flights and ground handling around your delivery deadline and the size of each piece.',
     details: [
       'Origin and destination airports',
       'Weight and dimensions of each piece',
@@ -104,7 +109,8 @@ export const services = [
   {
     ...modes[2],
     title: modes[2].service,
-    summary: 'Plan truck capacity, pickup appointments and delivery stops for full or partial loads.',
+    scope: 'Full and partial truckloads',
+    summary: 'Match truck capacity and pickup times to the load, delivery stops and site access.',
     details: [
       'Collection and delivery locations',
       'Pallet count, weight and dimensions',
@@ -116,7 +122,8 @@ export const services = [
     image: 'warehouse',
     alt: 'A forklift between racks of palletised goods',
     title: 'Warehousing & distribution',
-    summary: 'Coordinate storage, inventory checks and dispatch from the warehouse to each recipient.',
+    scope: 'Storage, stock control and dispatch',
+    summary: 'Plan storage space, inventory checks and dispatch around your order volumes.',
     details: [
       'Storage location and period',
       'Stock quantities and handling conditions',
@@ -128,8 +135,9 @@ export const services = [
     image: 'port',
     alt: 'A gantry crane loading a container at sunset',
     title: 'Customs clearance',
+    scope: 'Import and export documentation',
     summary:
-      'Organise shipment paperwork and coordinate open questions with a customs broker before arrival.',
+      'Prepare shipment documents and resolve outstanding questions with a customs broker before arrival.',
     details: [
       'Product description and country of origin',
       'Invoice value and destination',
@@ -138,9 +146,16 @@ export const services = [
   },
 ]
 
-export const products: Offering[] = [
+export const productGroups = ['Materials', 'Equipment', 'Finished goods'] as const
+
+interface Product extends Offering {
+  group: (typeof productGroups)[number]
+}
+
+export const products: Product[] = [
   {
     title: 'Agricultural products',
+    group: 'Materials',
     image: 'agriculture',
     alt: 'Golden wheat in morning sunlight',
     summary: 'Grains, pulses and oilseeds by grade, crop year and packing format.',
@@ -148,9 +163,10 @@ export const products: Offering[] = [
   },
   {
     title: 'Industrial machinery',
+    group: 'Equipment',
     image: 'machinery',
     alt: 'Machined steel gears and drive shafts',
-    summary: 'Production equipment, drive components and factory spares.',
+    summary: 'Source production equipment, drive components and spares to match your machinery.',
     details: [
       'Equipment model or drawing',
       'Operating capacity and power supply',
@@ -159,6 +175,7 @@ export const products: Offering[] = [
   },
   {
     title: 'Textiles & garments',
+    group: 'Finished goods',
     image: 'textiles',
     alt: 'Rolls of colourful woven fabric',
     summary: 'Fabrics, yarns and finished garments matched to a sample or design.',
@@ -170,6 +187,7 @@ export const products: Offering[] = [
   },
   {
     title: 'Electronics & electrical',
+    group: 'Equipment',
     image: 'electronics',
     alt: 'A microchip mounted on a blue circuit board',
     summary: 'Circuit components, cables and electrical assemblies by part number.',
@@ -181,13 +199,15 @@ export const products: Offering[] = [
   },
   {
     title: 'Raw materials',
+    group: 'Materials',
     image: 'materials',
     alt: 'Polished steel tubes stacked in a warehouse',
-    summary: 'Metal stock, tubes and industrial inputs to suit production runs.',
+    summary: 'Specify metal stock and tubing by grade, dimensions and surface finish.',
     details: ['Material grade', 'Dimensions and finish', 'Batch size and inspection records'],
   },
   {
     title: 'Consumer goods',
+    group: 'Finished goods',
     image: 'consumer',
     alt: 'Ceramic mugs and bowls on a kitchen table',
     summary: 'Homeware, kitchen essentials and retail-ready product ranges.',
@@ -199,6 +219,7 @@ export const products: Offering[] = [
   },
   {
     title: 'Packaging',
+    group: 'Finished goods',
     image: 'packaging',
     alt: 'Corrugated cardboard boxes on a pallet',
     summary: 'Shipping cartons, protective inserts and custom product boxes.',
@@ -206,6 +227,7 @@ export const products: Offering[] = [
   },
   {
     title: 'Automotive parts',
+    group: 'Equipment',
     image: 'automotive',
     alt: 'Three car tyres with deep tread',
     summary: 'Tyres, replacement parts and accessories for vehicles and fleets.',

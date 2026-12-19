@@ -1,14 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   MapPin,
   Package,
-  Route as RouteIcon,
 } from 'lucide-react'
 import { cargoTypes, modes, type CargoType, type Enquire } from '../data/trade'
 import { Photo } from './Shared'
@@ -61,12 +59,12 @@ function RouteForm({
     return (
       <div className={'route-field ' + field}>
         <label className="control">
-          <MapPin size={21} />
-          <span className="sr-only">{label}</span>
+          <MapPin size={20} />
+          <span>{label}</span>
           <input
             id={field}
             value={fields[field]}
-            placeholder={label}
+            placeholder={modes[index].location}
             maxLength={90}
             required
             aria-invalid={invalid && !!errors[field]}
@@ -92,10 +90,7 @@ function RouteForm({
       aria-label="Trade enquiry"
     >
       <div className="route-top flex items-center">
-        <h2>
-          <RouteIcon size={23} />
-          Trade Enquiry
-        </h2>
+        <h2>Trade enquiry</h2>
         <fieldset className="flex">
           <legend className="sr-only">Transport mode</legend>
           {modes.map(({ icon: Icon, name }, i) => (
@@ -125,18 +120,18 @@ function RouteForm({
         </button>
         {location('destination', 'Destination')}
         <label className="control cargo">
-          <Package size={21} />
-          <span className="sr-only">Cargo type (optional)</span>
+          <Package size={20} />
+          <span>Cargo type</span>
           <select value={cargo} onChange={(e) => setCargo(e.target.value as CargoType | '')}>
-            <option value="">Cargo type</option>
+            <option value="">Select (optional)</option>
             {cargoTypes.map((item) => (
               <option key={item}>{item}</option>
             ))}
           </select>
-          <ChevronDown size={17} />
+          <ChevronDown className="select-icon" size={17} />
         </label>
-        <button className="btn btn-blue" type="submit">
-          Start Enquiry <ArrowRight size={19} />
+        <button className="btn btn-dark" type="submit">
+          Start enquiry <ArrowRight size={19} />
         </button>
       </div>
     </form>
@@ -160,64 +155,78 @@ export function Hero({ enquire }: { enquire: Enquire }) {
   return (
     <section id="home" data-section="2" data-nav="home" aria-label="Global trade" tabIndex={-1}>
       <div className="hero" data-slide={index + 1}>
-        {modes.map(({ image, alt }, i) =>
-          i === index || photos.includes(i) ? (
-            <Photo
-              key={image}
-              image={image}
-              alt={alt}
-              aria-hidden={i !== photos[0]}
-              className={`hero-image ${image}`}
-              loading="eager"
-              fetchPriority="high"
-              onLoad={() => {
-                if (i === index && !photos.includes(i)) showPhoto(i)
-              }}
-            />
-          ) : null,
-        )}
         <div className="shell hero-inner">
           <div className="hero-content">
-            <p className="eyebrow">Export &nbsp;·&nbsp; Import &nbsp;·&nbsp; Logistics</p>
-            <div aria-live="polite" aria-atomic="true" key={current.name} className="slide-copy">
-              <h1>
+            <p className="eyebrow">Import &nbsp; / &nbsp; Export &nbsp; / &nbsp; Logistics</p>
+            <div aria-live="polite" aria-atomic="true" className="slide-copy">
+              <h1 key={current.name}>
                 {current.title[0]}
-                <br />
-                {current.title[1]}
-                <span>.</span>
+                <span>{current.title[1]}.</span>
               </h1>
-              <p>{current.copy}</p>
+              {/* Size the shared copy area to the longest description at this width. */}
+              <div className="slide-description">
+                {modes.map(({ name, copy }, i) => (
+                  <p key={name} aria-hidden={index !== i}>
+                    {copy}
+                  </p>
+                ))}
+              </div>
             </div>
             <div className="hero-actions flex">
-              <button className="btn btn-blue" id="request-quote" type="submit" form="route-form">
-                Request a Quote <ArrowRight size={19} />
+              <button className="btn btn-primary" id="request-quote" type="submit" form="route-form">
+                Request a quote <ArrowRight size={19} />
               </button>
-              <a className="btn btn-glass" href="#services">
-                Explore Services <ArrowDown size={18} />
+              <a className="text-link" href="#services">
+                Explore services <ArrowDown size={18} />
               </a>
             </div>
           </div>
+        </div>
+        <div className="freight-visual">
+          <div className="freight-photos">
+            {modes.map(({ image, alt }, i) =>
+              i === index || photos.includes(i) ? (
+                <Photo
+                  key={image}
+                  image={image}
+                  alt={alt}
+                  aria-hidden={i !== photos[0]}
+                  className={`hero-image ${image}`}
+                  loading="eager"
+                  fetchPriority="high"
+                  onLoad={() => {
+                    if (i === index && !photos.includes(i)) showPhoto(i)
+                  }}
+                />
+              ) : null,
+            )}
+          </div>
           <div className="slide-controls flex items-center">
-            <span className="slide-position" aria-live="polite" aria-label={`Slide ${index + 1} of 3`}>
-              0{index + 1}{' '}
-              <span>
+            <span className="slide-position" aria-live="polite">
+              <span className="sr-only">
+                {current.service}, slide {index + 1} of {modes.length}
+              </span>
+              <span aria-hidden="true">0{index + 1}</span>
+              <span className="slide-track" aria-hidden="true">
                 <i style={{ transform: `translateX(${index * 100}%)` }} />
-              </span>{' '}
-              03
+              </span>
+              <span aria-hidden="true">0{modes.length}</span>
             </span>
             <button
               aria-label="Previous slide"
               onClick={() => select((index + modes.length - 1) % modes.length)}
             >
-              <ChevronLeft />
+              <ArrowLeft size={20} />
             </button>
             <button aria-label="Next slide" onClick={() => select((index + 1) % modes.length)}>
-              <ChevronRight />
+              <ArrowRight size={20} />
             </button>
           </div>
         </div>
       </div>
-      <RouteForm enquire={enquire} index={index} select={select} />
+      <div className="route-band">
+        <RouteForm enquire={enquire} index={index} select={select} />
+      </div>
     </section>
   )
 }

@@ -15,7 +15,7 @@
   top: 0;
   z-index: 20;
   background: white;
-  box-shadow: 0 1px 0 #0c1d370c;
+  box-shadow: 0 1px 0 #211f161a;
 }
 .topbar .shell {
   height: var(--bar);
@@ -23,14 +23,15 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 33px;
+  gap: 8px;
+  font-size: 32px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.055em;
 }
 .wordmark img {
-  width: 45px;
+  width: 40px;
+  height: auto;
 }
 .topbar nav {
   display: flex;
@@ -41,19 +42,28 @@
   position: relative;
   padding: 13px 0;
   font-size: 15px;
-  font-weight: 540;
+  font-weight: 560;
   letter-spacing: -0.018em;
 }
 .topbar a[aria-current],
 .topbar nav a:hover {
   color: var(--color-primary);
 }
-.topbar a[aria-current]::after {
+.topbar nav a::after {
   content: '';
   position: absolute;
   height: 2px;
-  background: currentColor;
+  background: var(--color-orange);
   inset: auto 0 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+.topbar nav :is([aria-current], a:hover)::after {
+  transform: scaleX(1);
+}
+.header-action svg {
+  color: var(--color-orange);
 }
 .header-action {
   min-height: 46px;
@@ -88,7 +98,7 @@
     overflow: auto;
     display: none;
     background: white;
-    box-shadow: 0 20px 24px #0619371c;
+    box-shadow: 0 20px 24px #211f161c;
   }
   .topbar nav.is-open {
     display: block;
@@ -125,8 +135,8 @@
     font-size: 12px;
     gap: 6px;
     padding: 9px 12px;
-    min-height: 40px;
-    border-radius: 6px;
+    min-height: 44px;
+    border-radius: 4px;
   }
   .header-action svg {
     width: 15px;
