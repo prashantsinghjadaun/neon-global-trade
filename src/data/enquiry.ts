@@ -10,11 +10,11 @@ export const fields = {
 }
 
 export const shortcuts = [
-  ['Business quote', 'Request a business quote'],
-  ['Partnership', 'Become a business partner'],
-  ['Import', 'Submit an import enquiry'],
-  ['Export', 'Submit an export enquiry'],
-  ['General enquiry', 'Contact Neon'],
+  ['Business quote', 'Request a business quote', 'Get a quote'],
+  ['Partnership', 'Become a business partner', 'Partner with us'],
+  ['Import', 'Submit an import enquiry', 'Import'],
+  ['Export', 'Submit an export enquiry', 'Export'],
+  ['General enquiry', 'Contact Neon', 'Contact'],
 ] as const
 
 export type Field = keyof typeof fields
@@ -30,14 +30,18 @@ export const empty: Details = {
 }
 export const storageKey = 'neon.enquiries'
 
-export function validate(key: Field, value: string) {
+export function validate(key: Field, value: string, emailMismatch = false) {
   const text = value.trim()
   if (!text) return 'This field is required.'
   if (key === 'email') {
     const [mailbox, domain, extra] = text.split('@')
     const hostLabel = /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/i
     if (
+      emailMismatch ||
       !mailbox ||
+      mailbox.startsWith('.') ||
+      mailbox.endsWith('.') ||
+      mailbox.includes('..') ||
       /\s/.test(mailbox) ||
       extra !== undefined ||
       !domain?.includes('.') ||

@@ -23,6 +23,7 @@
   border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
+  background: var(--color-ink);
   color: white;
   text-align: left;
   padding: clamp(14px, 1.4vw, 23px);
@@ -74,6 +75,7 @@
 .product-photo {
   display: block;
   aspect-ratio: 1.68;
+  background: var(--color-stroke);
   overflow: hidden;
   border-radius: 10px;
 }

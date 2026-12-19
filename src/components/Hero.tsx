@@ -10,7 +10,7 @@ import {
   Package,
   Route as RouteIcon,
 } from 'lucide-react'
-import { modes, type Enquire, type Route } from '../data/trade'
+import { cargoTypes, modes, type CargoType, type Enquire } from '../data/trade'
 import { Photo } from './Shared'
 
 function RouteForm({
@@ -23,7 +23,7 @@ function RouteForm({
   select: (index: number) => void
 }) {
   const [fields, setFields] = useState({ origin: '', destination: '' })
-  const [cargo, setCargo] = useState('')
+  const [cargo, setCargo] = useState<CargoType | ''>('')
   const [invalid, setInvalid] = useState(false)
   const mode = modes[index].name
   const origin = fields.origin.trim()
@@ -38,21 +38,22 @@ function RouteForm({
           : '',
   }
 
-  function proceed(e: FormEvent) {
+  function proceed(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (errors.origin || errors.destination) {
+    // Both submit buttons read this draft. Only the hero accepts an unplanned route.
+    const isQuote = (e.nativeEvent as SubmitEvent).submitter?.id === 'request-quote'
+    const general = isQuote && !origin && !destination
+    if (!general && (errors.origin || errors.destination)) {
       setInvalid(true)
       document.getElementById(errors.origin ? 'origin' : 'destination')?.focus()
       return
     }
     setInvalid(false)
-    const route: Route = { mode, origin, destination }
     enquire({
       type: 'Business quote',
-      topic: [mode === 'Land' ? 'Land transportation' : mode + ' freight', cargo]
-        .filter(Boolean)
-        .join(' · '),
-      route,
+      topic: modes[index].service,
+      route: general ? undefined : { mode, origin, destination },
+      cargoType: cargo || undefined,
     })
   }
 
@@ -126,16 +127,9 @@ function RouteForm({
         <label className="control cargo">
           <Package size={21} />
           <span className="sr-only">Cargo type (optional)</span>
-          <select value={cargo} onChange={(e) => setCargo(e.target.value)}>
+          <select value={cargo} onChange={(e) => setCargo(e.target.value as CargoType | '')}>
             <option value="">Cargo type</option>
-            {[
-              'General cargo',
-              'Perishable goods',
-              'Fragile goods',
-              'Bulk goods',
-              'Oversized cargo',
-              'Other cargo',
-            ].map((item) => (
+            {cargoTypes.map((item) => (
               <option key={item}>{item}</option>
             ))}
           </select>
@@ -152,20 +146,36 @@ function RouteForm({
 export function Hero({ enquire }: { enquire: Enquire }) {
   const [index, setIndex] = useState(0)
   const current = modes[index]
+  // Keep the previous photo visible until a newly requested slide has loaded.
+  // Previously loaded slides stay mounted for the existing opacity transition.
+  const [photos, setPhotos] = useState([0])
+  function showPhoto(i: number) {
+    setPhotos((loaded) => [i, ...loaded.filter((id) => id !== i)])
+  }
+  function select(i: number) {
+    setIndex(i)
+    if (photos.includes(i)) showPhoto(i)
+  }
+
   return (
     <section id="home" data-section="2" data-nav="home" aria-label="Global trade" tabIndex={-1}>
       <div className="hero" data-slide={index + 1}>
-        {modes.map(({ image, alt }, i) => (
-          <Photo
-            key={image}
-            image={image}
-            alt={alt}
-            aria-hidden={i !== index}
-            className={`hero-image ${image}`}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchPriority={i === 0 ? 'high' : 'low'}
-          />
-        ))}
+        {modes.map(({ image, alt }, i) =>
+          i === index || photos.includes(i) ? (
+            <Photo
+              key={image}
+              image={image}
+              alt={alt}
+              aria-hidden={i !== photos[0]}
+              className={`hero-image ${image}`}
+              loading="eager"
+              fetchPriority="high"
+              onLoad={() => {
+                if (i === index && !photos.includes(i)) showPhoto(i)
+              }}
+            />
+          ) : null,
+        )}
         <div className="shell hero-inner">
           <div className="hero-content">
             <p className="eyebrow">Export &nbsp;·&nbsp; Import &nbsp;·&nbsp; Logistics</p>
@@ -179,16 +189,7 @@ export function Hero({ enquire }: { enquire: Enquire }) {
               <p>{current.copy}</p>
             </div>
             <div className="hero-actions flex">
-              <button
-                className="btn btn-blue"
-                onClick={() =>
-                  enquire({
-                    type: 'Business quote',
-                    topic:
-                      modes[index].name === 'Land' ? 'Land transportation' : current.name + ' freight',
-                  })
-                }
-              >
+              <button className="btn btn-blue" id="request-quote" type="submit" form="route-form">
                 Request a Quote <ArrowRight size={19} />
               </button>
               <a className="btn btn-glass" href="#services">
@@ -206,17 +207,17 @@ export function Hero({ enquire }: { enquire: Enquire }) {
             </span>
             <button
               aria-label="Previous slide"
-              onClick={() => setIndex((index + modes.length - 1) % modes.length)}
+              onClick={() => select((index + modes.length - 1) % modes.length)}
             >
               <ChevronLeft />
             </button>
-            <button aria-label="Next slide" onClick={() => setIndex((index + 1) % modes.length)}>
+            <button aria-label="Next slide" onClick={() => select((index + 1) % modes.length)}>
               <ChevronRight />
             </button>
           </div>
         </div>
       </div>
-      <RouteForm enquire={enquire} index={index} select={setIndex} />
+      <RouteForm enquire={enquire} index={index} select={select} />
     </section>
   )
 }

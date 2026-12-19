@@ -24,6 +24,7 @@ export const enquiryTypes = [
 export const modes = [
   {
     name: 'Sea',
+    service: 'Sea freight',
     icon: Ship,
     image: 'sea',
     alt: 'A loaded container ship leaving port in the morning light',
@@ -32,6 +33,7 @@ export const modes = [
   },
   {
     name: 'Air',
+    service: 'Air freight',
     icon: Plane,
     image: 'air',
     alt: 'Air freight pallets beside a cargo plane at dawn',
@@ -40,6 +42,7 @@ export const modes = [
   },
   {
     name: 'Land',
+    service: 'Land transportation',
     icon: Truck,
     image: 'land',
     alt: 'A truck hauling a blue trailer through the mountains',
@@ -49,7 +52,22 @@ export const modes = [
 ] as const
 
 export type Route = { mode: (typeof modes)[number]['name']; origin: string; destination: string }
-export type RequestContext = { type: (typeof enquiryTypes)[number]; topic?: string; route?: Route }
+export const cargoTypes = [
+  'General cargo',
+  'Perishable goods',
+  'Fragile goods',
+  'Bulk goods',
+  'Oversized cargo',
+  'Other cargo',
+] as const
+export type CargoType = (typeof cargoTypes)[number]
+export type RequestContext = {
+  type: (typeof enquiryTypes)[number]
+  topic?: string
+  productCategory?: string
+  route?: Route
+  cargoType?: CargoType
+}
 export type Enquire = (request: RequestContext) => void
 
 export interface Offering {
@@ -63,7 +81,7 @@ export interface Offering {
 export const services = [
   {
     ...modes[0],
-    title: 'Sea freight',
+    title: modes[0].service,
     summary:
       'Compare full-container and shared-container space for port-to-port or door-to-door shipping.',
     details: [
@@ -74,7 +92,7 @@ export const services = [
   },
   {
     ...modes[1],
-    title: 'Air freight',
+    title: modes[1].service,
     summary:
       'Match urgent or high-value shipments with available flights and ground handling arrangements.',
     details: [
@@ -85,7 +103,7 @@ export const services = [
   },
   {
     ...modes[2],
-    title: 'Land transportation',
+    title: modes[2].service,
     summary: 'Plan truck capacity, pickup appointments and delivery stops for full or partial loads.',
     details: [
       'Collection and delivery locations',

@@ -13,6 +13,9 @@
 .shortcuts {
   margin-top: 36px;
 }
+.shortcut-short {
+  display: none;
+}
 .shortcuts button {
   width: 100%;
   display: flex;
@@ -242,8 +245,41 @@ footer .shell {
   }
 }
 @media (max-width: 639px) {
+  .contact-layout {
+    gap: 20px;
+  }
   .contact-copy h2 {
-    font-size: 32px;
+    font-size: clamp(26px, 7.5vw, 32px);
+  }
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .shortcut-full,
+  .shortcuts svg {
+    display: none;
+  }
+  .shortcut-short {
+    display: inline;
+  }
+  .shortcuts button {
+    grid-column: span 2;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.3;
+    border: 1px solid #bdc9db;
+    border-radius: 7px;
+  }
+  .shortcuts button:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .shortcuts button[aria-pressed='true'] {
+    border-color: currentColor;
+    background: #eaf2ff;
   }
   .enquiry-panel {
     padding: 22px 16px;

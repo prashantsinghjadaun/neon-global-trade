@@ -2,19 +2,25 @@ import AxeBuilder from '@axe-core/playwright'
 import assert from 'node:assert/strict'
 import { log } from 'node:console'
 import { env } from 'node:process'
+import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 
-const widths = [360, 390, 768, 1024, 1280, 1440]
+const widths = [320, 360, 390, 768, 1024, 1280, 1440]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
 
 async function checkLayout(page) {
   await page.locator('[data-section="17"]').waitFor()
+  // Mount both image grids on approach, then check every local photograph.
+  for (const [grid, count] of [['.services-grid', 5], ['.product-grid', 8]]) {
+    await page.locator(grid).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+    await page.locator(grid + ' img').nth(count - 1).waitFor()
+  }
+  await page.evaluate(() => globalThis.scrollTo({ top: 0, behavior: 'instant' }))
   const report = await page.evaluate(async () => {
     const { document } = globalThis
     const root = document.documentElement
     const all = (selector) => [...document.querySelectorAll(selector)]
-    // Exercise lazy assets without changing the initial scroll position.
     const images = [...document.images]
     for (const image of images) image.loading = 'eager'
     await Promise.all(images.map((image) => image.decode()))
@@ -38,14 +44,62 @@ async function checkLayout(page) {
         .filter((hash) => !document.getElementById(decodeURIComponent(hash.slice(1)))),
       overflow: root.scrollWidth - root.clientWidth,
       clipped,
-      imageCount: images.length,
+      imageCount: new Set(images.map(img => img.src).filter(src => src.endsWith('.webp'))).size,
     }
   })
   assert.deepEqual(report.sections, expectedSections, 'Section order')
   assert.deepEqual(report.missing, [], 'Missing anchor targets')
   assert.equal(report.overflow, 0, 'Horizontal page overflow')
   assert.deepEqual(report.clipped, [], 'Clipped headings or controls')
-  assert.ok(report.imageCount > 0, 'Expected product and service images')
+  assert.equal(report.imageCount, 16, 'All distinct WebP photos should decode')
+}
+
+async function checkFragments(page, baseURL, width) {
+  async function aligned(id, active = id) {
+    await page.waitForFunction(({ id, active }) => {
+      const { document } = globalThis
+      const top = document.getElementById(id)?.getBoundingClientRect().top
+      const bar = document.querySelector('header')?.getBoundingClientRect().bottom
+      const current = document.querySelector('header [aria-current]')?.getAttribute('href')
+      return Math.abs(top - bar) <= 2 && current === '#' + active
+    }, { id, active })
+  }
+
+  for (const id of ['network', 'products', 'contact']) {
+    await page.goto('about:blank')
+    await page.goto(baseURL + '#' + id)
+    await page.locator('footer').waitFor()
+    await page.evaluate(() => globalThis.document.fonts.ready)
+    await aligned(id)
+    await page.reload()
+    await aligned(id)
+  }
+  if (width <= 390) {
+    const field = await page.locator('[name=fullName]').boundingBox()
+    assert.ok(field.y + field.height <= page.viewportSize().height, 'First field should fit on screen')
+    assert.equal(await page.locator('.shortcuts button:visible').count(), 5)
+  }
+
+  const navigate = async (id) => {
+    if (width < 960) await page.getByRole('button', { name: 'Open navigation' }).click()
+    await page.locator('header nav a[href="#' + id + '"]').click()
+    await aligned(id)
+  }
+  await navigate('products')
+  await navigate('network')
+  await page.goBack()
+  await aligned('products')
+  await page.goForward()
+  await aligned('network')
+
+  const historyLength = () => page.evaluate(() => globalThis.history.length)
+  const count = await historyLength()
+  for (const id of ['documents', 'customs', 'quality']) {
+    await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+    await aligned(id, 'services')
+  }
+  assert.equal(await historyLength(), count)
+  assert.equal(new URL(page.url()).hash, '#network')
 }
 
 async function checkMobile(page) {
@@ -68,49 +122,79 @@ async function checkMobile(page) {
 async function checkQuote(page) {
   const slide = page.locator('#home [data-slide]')
   assert.equal(await slide.getAttribute('data-slide'), '1')
-  await page.getByRole('button', { name: 'Next slide' }).click()
-  assert.equal(await slide.getAttribute('data-slide'), '2')
-  await page.getByRole('button', { name: 'Previous slide' }).click()
-  assert.equal(await slide.getAttribute('data-slide'), '1')
+  const height = (await slide.boundingBox()).height
+  for (const [direction, number, image] of [
+    ['Next', '2', 'air'], ['Next', '3', 'land'], ['Next', '1', 'sea'],
+    ['Previous', '3', 'land'], ['Next', '1', 'sea'],
+  ]) {
+    await page.getByRole('button', { name: direction + ' slide' }).click()
+    assert.equal(await slide.getAttribute('data-slide'), number)
+    await slide.locator('img.' + image + '[aria-hidden=false]').waitFor()
+    assert.equal((await slide.boundingBox()).height, height, 'Slide height stays stable')
+  }
 
   const route = page.locator('#route-form')
   const air = page.getByRole('radio', { name: /Air/ })
   await air.press('Space')
   assert.ok(await air.isChecked(), 'Air mode selection')
   const continueButton = route.locator('button[type="submit"]')
+  const heroQuote = page.locator('.hero-actions button')
+  await heroQuote.click()
+  assert.equal(await page.locator('.context-line').count(), 0, 'General quote needs no route')
+  assert.equal(await page.locator('[name=requirement]').inputValue(), 'Air freight')
   await continueButton.click()
-  assert.ok(await route.locator('input:invalid, [aria-invalid="true"]').count(), 'Empty route blocked')
-  await page.locator('#origin').fill('Tokyo')
-  await page.locator('#destination').fill('Tokyo')
+  assert.equal(await page.locator('#origin').getAttribute('aria-invalid'), 'true')
+  await page.locator('#origin').fill('Oslo')
+  await heroQuote.click()
+  assert.equal(await page.locator('#destination').getAttribute('aria-invalid'), 'true')
+  await page.locator('#destination').fill('Oslo')
   await continueButton.click()
   assert.equal(await page.locator('#destination').getAttribute('aria-invalid'), 'true')
-  await page.locator('#destination').fill('Delhi')
-  await page.getByRole('button', { name: 'Swap origin and destination' }).click()
+  await page.locator('#destination').fill('Tokyo')
   await page.getByLabel('Cargo type').selectOption('Fragile goods')
   await continueButton.click()
+  const shipment = page.locator('.context-line')
+  assert.deepEqual(await shipment.allTextContents(), ['Air · Oslo → Tokyo', 'Cargo · Fragile goods'])
+  const notes = 'Keep upright during loading.'
+  await page.locator('[name=message]').fill(notes)
+  await page.locator('#origin').fill('Delhi')
+  await page.locator('#destination').fill('Hanoi')
+  await page.getByRole('button', { name: 'Swap origin and destination' }).click()
+  await heroQuote.click()
+  assert.deepEqual(await shipment.allTextContents(), ['Air · Hanoi → Delhi', 'Cargo · Fragile goods'])
+  await page.locator('.product-card').filter({ hasText: 'Textiles & garments' }).click()
+  await page.getByRole('dialog').locator('.btn').click()
+  assert.deepEqual(await shipment.allTextContents(), ['Air · Hanoi → Delhi', 'Cargo · Fragile goods'])
+  assert.equal(await page.locator('[name=message]').inputValue(), notes)
 
   const form = page.locator('#enquiry-form')
   const type = form.locator('select[name="type"]')
   const submit = form.locator('button[type="submit"]')
-  assert.equal(await type.inputValue(), 'Business quote')
-  assert.equal(await form.locator('input[name=requirement]').inputValue(), 'Air freight · Fragile goods')
+  assert.equal(await type.inputValue(), 'Procurement')
+  assert.equal(await form.locator('input[name=requirement]').inputValue(), 'Textiles & garments')
   await submit.click()
+  assert.ok(await form.locator('[name=fullName]').evaluate((el) => el.matches(':focus')))
   await form.locator('[aria-invalid="true"]').first().waitFor()
   assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), null)
 
   const draft = {
     fullName: 'Test Buyer',
     company: 'Example Trading',
-    email: 'buyer@example.com',
+    email: 'buyer+orders@example.com',
     country: 'India',
-    requirement: 'Air freight for electronic components',
+    requirement: 'Air freight for cotton rolls',
     message: 'Please quote for ten cartons weighing 100 kg in total.',
   }
   const field = (name) => form.locator(`[name="${name}"]`)
   for (const [name, value] of Object.entries(draft)) await field(name).fill(value)
-  await field('email').fill('buyer@-.com')
-  await submit.click()
-  assert.equal(await field('email').getAttribute('aria-invalid'), 'true')
+  for (const bad of ['a,b@example.com', 'buyer@-.com', 'a..b@example.com', 'buyer@local']) {
+    await field('email').fill(bad)
+    await submit.click()
+    assert.equal(await field('email').getAttribute('aria-invalid'), 'true')
+    assert.ok(await field('email').evaluate((el) => el.matches(':focus')))
+    assert.ok(await page.locator('#email-error').isVisible())
+    assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), null)
+  }
   await field('email').fill(draft.email)
   await type.selectOption('Import')
   for (const [name, value] of Object.entries(draft)) {
@@ -134,13 +218,31 @@ async function checkQuote(page) {
   assert.equal(saved[0].type, 'Import')
   assert.equal(saved[0].email, draft.email)
   assert.equal(saved[0].route.mode, 'Air')
-  assert.equal(saved[0].route.origin, 'Delhi')
-  assert.equal(saved[0].route.destination, 'Tokyo')
+  assert.equal(saved[0].route.origin, 'Hanoi')
+  assert.equal(saved[0].route.destination, 'Delhi')
+  assert.equal(saved[0].cargoType, 'Fragile goods')
+  assert.equal(saved[0].productCategory, 'Textiles & garments')
+  assert.equal(saved[0].message, draft.message)
+  assert.equal(saved[0].requirement, draft.requirement)
+
+  // An invalid second submission must leave existing entries byte-for-byte intact.
+  const snapshot = await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries'))
+  await page.getByRole('button', { name: 'New enquiry' }).click()
+  for (const [name, value] of Object.entries(draft)) await field(name).fill(value)
+  await field('email').fill('a,b@example.com')
+  await submit.click()
+  assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), snapshot)
   await page.reload()
   await page.locator('.local-entries summary').click()
   const download = page.waitForEvent('download')
   await page.getByRole('link', { name: /Download .* as JSON/ }).click()
-  assert.equal((await download).suggestedFilename(), 'neon-enquiry.json')
+  const file = await download
+  assert.equal(file.suggestedFilename(), 'neon-enquiry.json')
+  let json = ''
+  const stream = await file.createReadStream()
+  stream.setEncoding('utf8')
+  for await (const chunk of stream) json += chunk
+  assert.deepEqual(JSON.parse(json), saved[0], 'Downloaded JSON matches stored entry')
   await page.getByRole('button', { name: /Delete saved enquiry/ }).click()
   assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), null)
 }
@@ -226,17 +328,31 @@ try {
   })
   for (const width of widths) {
     log(`Testing ${width}px`)
-    await page.setViewportSize({ width, height: 900 })
+    await page.setViewportSize({ width, height: width <= 360 ? 740 : 900 })
+    if ([320, 360, 390, 1440].includes(width)) {
+      await checkFragments(page, baseURL, width)
+      await page.goto('about:blank')
+    }
     await page.goto(baseURL)
     await checkLayout(page)
     if (width === 390 || width === 1440) {
       if (baseURL.startsWith('http')) await checkAccessibility(page)
       if (width === 390) await checkMobile(page)
-      else await checkLinksAndDialogs(page)
+      else {
+        await checkLinksAndDialogs(page)
+        await page.goto('about:blank')
+        await page.goto(baseURL)
+      }
       await checkQuote(page)
     }
     assert.deepEqual(errors, [], 'Browser errors')
   }
+  log('Testing normal motion and history navigation')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await checkFragments(page, baseURL, 1440)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await checkFragments(page, baseURL, 390)
+  assert.deepEqual(errors, [], 'Browser errors')
   log('Homepage checks passed.')
 } finally {
   await server?.close()

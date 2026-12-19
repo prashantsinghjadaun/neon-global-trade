@@ -76,7 +76,7 @@ export function Compliance({ enquire }: { enquire: Enquire }) {
   return (
     <>
       <div className="shell section paired">
-        <section data-section="7" id="documents">
+        <section data-section="7" data-nav="services" id="documents">
           <Heading label="Shipping paperwork" title="Documentation & compliance" />
           <p className="intro">
             Open each document to see what to check. Your broker can confirm which records apply to your
@@ -95,7 +95,7 @@ export function Compliance({ enquire }: { enquire: Enquire }) {
             ))}
           </div>
         </section>
-        <section data-section="8" id="customs">
+        <section data-section="8" data-nav="services" id="customs">
           <Heading label="At the border" title="Customs & trade compliance" />
           <Checklist items={customs} />
           <button
@@ -108,7 +108,7 @@ export function Compliance({ enquire }: { enquire: Enquire }) {
           </button>
         </section>
       </div>
-      <section data-section="9" className="section bg-cloud" id="quality">
+      <section data-section="9" data-nav="services" className="section bg-cloud" id="quality">
         <div className="shell split">
           <Photo
             image="inspection"

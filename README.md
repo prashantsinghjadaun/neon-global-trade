@@ -1,14 +1,14 @@
 # Neon | Global Trade & Logistics
 
-**NEON-001 · Prashant Singh · Klanvision IT Solution Private Limited**
+**NEON-003 · Prashant Singh · Klanvision IT Solution Private Limited**
 
 A responsive corporate homepage for an international import and export business. Visitors can compare freight services, prepare a sourcing brief and save a trade enquiry in their browser.
 
 ![Desktop homepage with sea freight selected and an interactive route enquiry](docs/desktop.webp)
 
-## Open the ZIP preview
+## Open the offline preview
 
-Extract the whole archive, open the `neon-global-trade` folder and double-click **Open-Neon.html**. Keep the `public` folder beside it. This preview includes the compiled application and fonts and runs without Node.js or a network connection. If your browser blocks local file storage, use the development server below.
+From the project folder, double-click **Open-Neon.html**. Keep the `public` folder beside it. This preview includes the compiled application and fonts and runs without Node.js or a network connection. If your browser blocks local file storage, use the development server below.
 
 The Git source excludes the generated preview. Run `npm run offline` to recreate it after a code change.
 
@@ -36,17 +36,17 @@ npm run preview
 
 The build writes a static site to `dist/`. The Playwright suite starts its own preview server for the built files and stops it after testing. `npm run preview` starts a separate server for manual review.
 
-The tests exercise six viewport widths from 360 to 1440 px. They check section order, anchor destinations, image decoding, overflow, keyboard navigation, freight controls, service and product dialogs, enquiry prefilling, validation, storage errors, JSON export and deletion. The suite also runs axe on the initial page at 390 and 1440 px over HTTP. Automated checks cover Chromium and do not replace manual assistive technology testing.
+The tests exercise seven viewport widths from 320 to 1440 px. They check section order, direct links, reloads, browser history, active navigation, image decoding, overflow, keyboard navigation, freight controls, service and product dialogs, enquiry prefilling, validation, storage errors, JSON export and deletion. The suite also runs axe on the initial page at 390 and 1440 px over HTTP. Automated checks cover Chromium and do not replace manual assistive technology testing.
 
 ## Try the enquiry flow
 
 1. Choose Sea, Air or Land. The selected slide and transport mode stay in sync.
-2. Enter different origin and destination locations. Optionally choose a cargo type and select **Start Enquiry**.
-3. Review the route in the contact form. Choose a different enquiry type without losing your entries. A service or product card also opens an information dialog with a tailored enquiry shortcut.
+2. Enter different origin and destination locations. Choose a cargo type if needed. Both **Start Enquiry** and **Request a Quote** use the latest locations. For a general quote, leave both locations blank and use **Request a Quote**.
+3. Review the route in the contact form. Choose a different enquiry type without losing your entries. Cargo and product category are stored separately as `cargoType` and `productCategory` when selected. A service or product card also opens an information dialog with a tailored enquiry shortcut.
 4. Fill all required fields and select **Save enquiry locally**. The confirmation appears only after the browser accepts the write.
 5. Expand **Saved enquiries on this device** to export one entry as JSON or remove it.
 
-No information is sent to Neon. This frontend demonstration saves entries in unencrypted browser storage under `neon.enquiries` for the current origin. Use sample details when testing. Data stays in that browser until removed or site storage is cleared. Private browsing and local-file restrictions may affect persistence. A blocked save keeps your input for retry.
+No information is sent to Neon. This frontend demonstration saves entries in unencrypted browser storage under `neon.enquiries` for the current origin. Use sample details when testing. Delete saved entries and downloaded files on shared devices. Data stays in that browser until removed or site storage is cleared. Private browsing and local-file restrictions may affect persistence. A blocked save keeps your input for retry.
 
 ## Homepage structure
 
@@ -76,7 +76,7 @@ No information is sent to Neon. This frontend demonstration saves entries in une
 
 ## Implementation
 
-React 19, TypeScript and Vite power the page. Tailwind CSS and scoped component styles handle layout and reduced motion. The design uses Lucide React, Manrope and Inter. The fonts, original SVG mark and 16 WebP illustrations load locally.
+React 19, TypeScript and Vite power the page. Tailwind CSS and scoped component styles handle layout and reduced motion. The design uses Lucide React, Manrope and Inter. The fonts, original SVG mark and 16 WebP illustrations load locally. The hero keeps its last photo visible as a new slide loads. Catalogue photos load as their grids approach the viewport.
 
 - `src/App.tsx` assembles the sections and routes enquiries to the shared form.
 - `src/components/` contains layout, catalogue, operations, network and contact views.
@@ -96,4 +96,4 @@ For the internship submission, publish the extracted source to a dedicated GitHu
 
 This is a homepage-only demonstration. There is no server submission, live freight pricing, shipment tracking or account registration. No verified reviews, customer logos or contact coordinates were supplied. The feedback section describes the review process without inventing endorsements. The visual assets illustrate the service categories and do not represent Neon-owned facilities.
 
-See the [checklist](REQUIREMENTS_CHECKLIST.md), [project status](PROJECT_STATUS.md), [image sources and prompts](docs/IMAGERY.md) and [third-party notices](public/THIRD_PARTY_NOTICES.txt).
+See the [refinement report](docs/NEON-003-REFINEMENT-REPORT.md), [checklist](REQUIREMENTS_CHECKLIST.md), [project status](PROJECT_STATUS.md), [image sources and prompts](docs/IMAGERY.md) and [third-party notices](public/THIRD_PARTY_NOTICES.txt).

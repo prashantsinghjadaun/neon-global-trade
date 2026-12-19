@@ -1,10 +1,28 @@
-import { useRef, useState, useLayoutEffect } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react'
 import { products, services, type Enquire, type Offering } from '../data/trade'
 import { Heading, Photo } from './Shared'
 
+// The service thumbnails share the large slide files. Native lazy loading alone
+// requests them even on a phone with the whole grid below the fold.
+function useGridImages() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(() => !('IntersectionObserver' in window))
+  useEffect(() => {
+    if (ready || !ref.current) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setReady(true)
+    }, { rootMargin: '240px 0px' })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [ready])
+  return { ref, ready }
+}
+
 export function Catalogue({ enquire }: { enquire: Enquire }) {
   const [selection, setSelection] = useState<{ item: Offering; product: boolean }>()
+  const serviceGrid = useGridImages()
+  const productGrid = useGridImages()
   const dialog = useRef<HTMLDialogElement>(null)
 
   function view(item: Offering, product = false) {
@@ -27,7 +45,7 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
             See the supply chain <ArrowRight size={18} />
           </a>
         </div>
-        <div className="services-grid">
+        <div ref={serviceGrid.ref} className="services-grid">
           {services.map((item) => (
             <button
               key={item.title}
@@ -35,7 +53,7 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
               onClick={() => view(item)}
               aria-haspopup="dialog"
             >
-              <Photo image={item.image} alt={item.alt} className={item.image} />
+              {serviceGrid.ready && <Photo image={item.image} alt={item.alt} className={item.image} />}
               <item.icon size={30} />
               <span>{item.title}</span>
               <ArrowUpRight size={23} />
@@ -51,7 +69,7 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
               How we source <ArrowRight size={18} />
             </a>
           </div>
-          <div className="product-grid grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div ref={productGrid.ref} className="product-grid grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((item) => (
               <button
                 key={item.title}
@@ -60,7 +78,7 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
                 aria-haspopup="dialog"
               >
                 <span className="product-photo">
-                  <Photo image={item.image} alt={item.alt} />
+                  {productGrid.ready && <Photo image={item.image} alt={item.alt} />}
                 </span>
                 <span className="product-title">
                   {item.title}
@@ -112,10 +130,12 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
                   className="btn btn-blue"
                   onClick={() => {
                     dialog.current?.close()
-                    enquire({
-                      type: selection.product ? 'Procurement' : 'Business quote',
-                      topic: selection.item.title,
-                    })
+                    const topic = selection.item.title
+                    enquire(
+                      selection.product
+                        ? { type: 'Procurement', topic, productCategory: topic }
+                        : { type: 'Business quote', topic },
+                    )
                   }}
                 >
                   {selection.product ? 'Enquire about this product' : 'Request a service quote'}

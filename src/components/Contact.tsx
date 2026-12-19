@@ -18,6 +18,7 @@ export type ContactHandle = { begin: Enquire }
 export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   const [context, setContext] = useState<RequestContext>({ type: 'Business quote' })
   const [values, setValues] = useState(empty)
+  const [emailMismatch, setEmailMismatch] = useState(false)
   const [edited, setEdited] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
   const [error, setError] = useState('')
@@ -45,7 +46,8 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
     const mode = service && 'name' in service ? service.name : undefined
     setContext((previous) => {
       const route = previous.route && mode ? { ...previous.route, mode } : previous.route
-      return { ...next, route: next.route ?? route, topic: topic ?? previous.topic }
+      // An explicit empty route/cargo clears the last quote. Other CTAs keep the shipment.
+      return { ...previous, route, ...next }
     })
     if (topic && !edited) setValues((previous) => ({ ...previous, requirement: topic }))
     focusPanel()
@@ -62,7 +64,10 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const invalid = (Object.keys(fields) as Field[]).find((key) => validate(key, values[key]))
+    const email = e.currentTarget.elements.namedItem('email') as HTMLInputElement
+    const mismatch = email.validity.typeMismatch
+    setEmailMismatch(mismatch)
+    const invalid = (Object.keys(fields) as Field[]).find((key) => validate(key, values[key], mismatch))
     if (invalid) {
       setShowErrors(true)
       const target = e.currentTarget.elements.namedItem(invalid) as HTMLInputElement
@@ -98,7 +103,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
 
   function field(key: Field) {
     const { label, limit, autoComplete } = fields[key]
-    const problem = showErrors && validate(key, values[key])
+    const problem = showErrors && validate(key, values[key], emailMismatch)
     const props = {
       name: key,
       value: values[key],
@@ -109,6 +114,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
       'aria-describedby': problem ? key + '-error' : undefined,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setValues({ ...values, [key]: e.target.value })
+        if (key === 'email') setEmailMismatch(e.target.validity.typeMismatch)
         if (key === 'requirement') setEdited(!!e.target.value.trim())
       },
     }
@@ -137,20 +143,32 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
     )
   }
 
-  const { type, route, topic } = context
+  function contextLine(label: string, text: string, clear: Partial<RequestContext>) {
+    return (
+      <div className="context-line">
+        <span>{text}</span>
+        <button aria-label={`Remove ${label}`} onClick={() => setContext({ ...context, ...clear })}>
+          <X size={18} />
+        </button>
+      </div>
+    )
+  }
+
+  const { type, route, topic, productCategory, cargoType } = context
   return (
     <section id="contact" data-nav="contact" data-section="16" className="section">
       <div className="shell contact-layout">
         <div className="contact-copy">
           <Heading label="Global business enquiry" title="Ready to start your global trade journey?" />
           <div className="shortcuts">
-            {shortcuts.map(([value, label]) => (
+            {shortcuts.map(([value, label, shortLabel]) => (
               <button
                 key={value}
                 aria-pressed={!saved && type === value}
                 onClick={() => begin({ type: value })}
               >
-                {label}
+                <span className="shortcut-full">{label}</span>
+                <span className="shortcut-short">{shortLabel}</span>
                 <ArrowRight size={18} />
               </button>
             ))}
@@ -161,7 +179,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
             <div className="saved" role="status">
               <CheckCircle2 size={38} />
               <h3>Saved on this device</h3>
-              <p>Your enquiry is stored in this browser only. Nothing has been sent to Neon.</p>
+              <p>Nothing was sent to Neon. On a shared device, delete your saved entry below.</p>
               <button className="btn btn-blue" onClick={() => begin({ type: 'Business quote' })}>
                 New enquiry <ArrowRight size={18} />
               </button>
@@ -171,27 +189,21 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
               <h3>Business enquiry</h3>
               <p className="local-note">
                 <HardDrive size={19} />
-                Demo only. All fields are required. Saving keeps your details in this browser until
-                deleted. Nothing is sent externally.
+                Internship demo. Use sample data for all fields. Enquiries stay in this browser and
+                are never sent externally. Delete saved entries on shared devices.
               </p>
-              {route && (
-                <div className="context-line">
-                  <span>
-                    {route.mode} · {route.origin} → {route.destination}
-                  </span>
-                  <button aria-label="Remove route" onClick={() => setContext({ type, topic })}>
-                    <X size={18} />
-                  </button>
-                </div>
-              )}
-              {edited && topic && topic !== values.requirement && (
-                <div className="context-line">
-                  <span>{topic}</span>
-                  <button aria-label="Remove selected topic" onClick={() => setContext({ type, route })}>
-                    <X size={18} />
-                  </button>
-                </div>
-              )}
+              {route &&
+                contextLine('route', `${route.mode} · ${route.origin} → ${route.destination}`, {
+                  route: undefined,
+                })}
+              {cargoType && contextLine('cargo type', `Cargo · ${cargoType}`, { cargoType: undefined })}
+              {productCategory && productCategory !== values.requirement &&
+                contextLine('product category', `Product · ${productCategory}`, {
+                  productCategory: undefined,
+                  topic: topic === productCategory ? undefined : topic,
+                })}
+              {edited && topic && topic !== productCategory && topic !== values.requirement &&
+                contextLine('selected topic', topic, { topic: undefined })}
               <form id="enquiry-form" noValidate onSubmit={submit} aria-label="Business enquiry">
                 {field('fullName')}
                 {field('company')}

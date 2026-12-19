@@ -3,11 +3,55 @@ import { useEffect, useRef, useState } from 'react'
 import { navigation, products, services, type Enquire } from '../data/trade'
 import { Wordmark } from './Shared'
 
+function fragmentSection() {
+  try {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    const target = id && document.getElementById(id)
+    return target && target.matches('main section') ? target : null
+  } catch {
+    // Malformed percent escapes in a shared URL should not break navigation.
+    return null
+  }
+}
+
 export function Header({ enquire }: { enquire: Enquire }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
   const toggle = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    // The browser can look for the initial fragment before React mounts its target.
+    const initial = fragmentSection()
+    const pending = new AbortController()
+    const cancel = () => pending.abort()
+    if (initial) {
+      const align = () => initial.scrollIntoView({ block: 'start', behavior: 'instant' })
+      align()
+      // Font swaps can reflow earlier sections. Never pull a visitor back after input.
+      for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+        window.addEventListener(event, cancel, { passive: true, signal: pending.signal })
+      }
+      document.fonts.ready.then(() => {
+        requestAnimationFrame(() => {
+          if (!pending.signal.aborted) align()
+          cancel()
+        })
+      })
+    }
+
+    // A history traversal can restore an old scroll position. CSS supplies the
+    // sticky-header offset and the visitor's motion preference for anchor jumps.
+    const onHashChange = () => {
+      cancel()
+      fragmentSection()?.scrollIntoView({ block: 'start' })
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      cancel()
+      window.removeEventListener('hashchange', onHashChange)
+    }
+  }, [])
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav]'))
@@ -134,7 +178,9 @@ export function Footer({ enquire }: { enquire: Enquire }) {
             {products.map((item) => (
               <button
                 key={item.title}
-                onClick={() => enquire({ type: 'Procurement', topic: item.title })}
+                onClick={() =>
+                  enquire({ type: 'Procurement', topic: item.title, productCategory: item.title })
+                }
               >
                 {item.title}
               </button>

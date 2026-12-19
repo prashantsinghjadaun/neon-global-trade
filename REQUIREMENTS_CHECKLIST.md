@@ -1,4 +1,4 @@
-# NEON-001 · Homepage acceptance checklist
+# NEON-003 · Homepage acceptance checklist
 
 The section numbers correspond to the assignment and the data-section attributes in the page.
 
@@ -22,12 +22,12 @@ The section numbers correspond to the assignment and the data-section attributes
 
 ## Verification
 
-- [x] Navigation targets, mobile menu, Escape dismissal and back-to-top behaviour
-- [x] Hero slide controls, mode selection, location swap and invalid routes
+- [x] Direct fragments, reloads, history, active sections, mobile menu, Escape dismissal and back-to-top behaviour
+- [x] Hero slide controls, mode selection, location swap, edited routes and invalid routes
 - [x] All five service and eight product dialogs, contextual actions and document disclosures
 - [x] Buyer, supplier, partnership, feedback, import, export and contact shortcuts
-- [x] Required fields, malformed email, retained input, blocked storage, local confirmation, export and deletion
-- [x] No horizontal page overflow or missing images at the six specified widths
+- [x] Required fields, native and custom email validation, retained cargo and category, blocked storage, local confirmation, JSON contents and deletion
+- [x] No horizontal page overflow or missing images at the six specified widths and 320 px
 - [x] Local fonts, favicon, metadata, keyboard focus styles and reduced motion
 - [x] No invented client reviews, numerical achievements, named partners, certifications or contact details
 - [x] TypeScript, ESLint, production build and browser tests

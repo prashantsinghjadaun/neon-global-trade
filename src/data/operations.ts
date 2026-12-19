@@ -101,7 +101,7 @@ export const inspection = [
   ],
   [
     'Pre-shipment checks',
-    'Coordinate final inspection, check packaging and carton labels, and collect photos and quality reports.',
+    'Arrange a final inspection. Check padding, units per carton and labels against the agreed packaging standards. Include photos in the inspection report.',
   ],
 ]
 
@@ -147,7 +147,7 @@ export const approach = [
   {
     icon: ListChecks,
     title: 'Clear project scope',
-    copy: 'Every brief starts with written requirements, deadlines and responsibilities.',
+    copy: 'A purchase brief can specify quantities, delivery dates and who approves the sample.',
   },
   {
     icon: Globe2,
@@ -162,7 +162,7 @@ export const approach = [
   {
     icon: MessagesSquare,
     title: 'Transparent updates',
-    copy: 'Changes to cost or timing come with a reason and options for review.',
+    copy: 'If a sailing changes, we can explain the delay and share revised dates and costs.',
   },
   {
     icon: Scale,
@@ -172,6 +172,6 @@ export const approach = [
   {
     icon: Handshake,
     title: 'Consistent coordination',
-    copy: 'A named contact follows open tasks from purchase through delivery.',
+    copy: 'For a factory pickup, we can pass the supplier’s carton count and loading slot to the carrier.',
   },
 ]
