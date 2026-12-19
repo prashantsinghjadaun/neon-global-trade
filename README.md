@@ -1,6 +1,6 @@
 # Neon | Global Trade & Logistics
 
-**NEON-003 · Prashant Singh · Klanvision IT Solution Private Limited**
+**NEON-003B · Prashant Singh · Klanvision IT Solution Private Limited**
 
 A responsive corporate homepage for an international import and export business. Visitors can compare freight services, prepare a sourcing brief and save a trade enquiry in their browser.
 
@@ -36,13 +36,21 @@ npm run preview
 
 The build writes a static site to `dist/`. The Playwright suite starts its own preview server for the built files and stops it after testing. `npm run preview` starts a separate server for manual review.
 
-The tests exercise seven viewport widths from 320 to 1440 px. They check section order, direct links, reloads, browser history, active navigation, image decoding, overflow, keyboard navigation, freight controls, service and product dialogs, enquiry prefilling, validation, storage errors, JSON export and deletion. The suite also runs axe on the initial page at 390 and 1440 px over HTTP. Automated checks cover Chromium and do not replace manual assistive technology testing.
+The tests exercise nine viewport widths from 320 to 1920 px. They check section order, direct links, reloads, browser history, active navigation, image decoding, overflow, keyboard navigation, freight controls, service previews, product filters, detail dialogs, supply chain records, network highlights, enquiry prefilling, validation, storage errors, JSON export and deletion. The suite also runs axe on the initial page at 390 and 1440 px over HTTP. Automated checks cover Chromium and do not replace manual assistive technology testing.
+
+## Explore the homepage
+
+- Use the arrows on the freight photograph or select a transport mode in **Trade enquiry**. Both update the headline, image and location hints.
+- Focus or hover over a service to preview its photograph. Phones show each image beside its service. Open a row for the details to include in a quote.
+- In **What we source**, choose Materials, Equipment or Finished goods. Select **All products** to restore all eight categories.
+- Choose a supply chain stage to see the work and its typical record. The separate timeline explains the six steps of a customer order.
+- In **Global Network**, focus a buyer, supplier or partnership action to highlight that role. The map illustrates relationships only. Selecting an action opens the local enquiry form.
 
 ## Try the enquiry flow
 
 1. Choose Sea, Air or Land. The selected slide and transport mode stay in sync.
-2. Enter different origin and destination locations. Choose a cargo type if needed. Both **Start Enquiry** and **Request a Quote** use the latest locations. For a general quote, leave both locations blank and use **Request a Quote**.
-3. Review the route in the contact form. Choose a different enquiry type without losing your entries. Cargo and product category are stored separately as `cargoType` and `productCategory` when selected. A service or product card also opens an information dialog with a tailored enquiry shortcut.
+2. Enter different origin and destination locations. Choose a cargo type if needed. Both **Start enquiry** and **Request a quote** use the latest locations. For a general quote, leave both locations blank and use **Request a quote**.
+3. Review the route in the contact form. Choose a different enquiry type without losing your entries. Cargo and product category are stored separately as `cargoType` and `productCategory` when selected. A service row or product tile also opens an information dialog with a tailored enquiry shortcut.
 4. Fill all required fields and select **Save enquiry locally**. The confirmation appears only after the browser accepts the write.
 5. Expand **Saved enquiries on this device** to export one entry as JSON or remove it.
 
@@ -54,17 +62,17 @@ No information is sent to Neon. This frontend demonstration saves entries in une
 | --- | --- | --- |
 | 01 | Header and navigation | Sticky links, mobile menu and enquiry shortcut |
 | 02 | Global trade hero | Manual slides and a multimodal shipment enquiry |
-| 03 | Comprehensive services | Five freight and logistics service briefs |
-| 04 | Global product portfolio | Eight category guides with sourcing actions |
+| 03 | Comprehensive services | Five freight and logistics previews and service briefs |
+| 04 | Global product portfolio | Eight category guides, filters and sourcing actions |
 | 05 | Procurement solutions | Sourcing, negotiation and purchase coordination |
 | 06 | Procurement network | Supplier checks, offer comparison and communication |
 | 07 | Documentation and compliance | Expandable shipping document guide |
 | 08 | Customs and trade compliance | Broker coordination and classification support |
 | 09 | Quality assurance | Specifications, inspection and quality records |
-| 10 | Supply chain operations | Eight connected stages from sourcing to delivery |
+| 10 | Supply chain operations | Eight selectable stages with example records |
 | 11 | How Neon global trade works | Six steps from enquiry through follow-up |
 | 12 | Warehousing and distribution | Storage, inventory, dispatch and tracking coordination |
-| 13 | Global buyers and suppliers | Buyer, supplier and partnership options |
+| 13 | Global buyers and suppliers | Illustrative network with buyer, supplier and partnership actions |
 | 14 | Why businesses choose Neon | Business approach and quality practices |
 | 15 | Customer and partner feedback | Review verification process and feedback option |
 | 16 | Global business enquiry | Validated quote, import, export and contact form |
@@ -72,11 +80,13 @@ No information is sent to Neon. This frontend demonstration saves entries in une
 
 ## Screenshots
 
-[Mobile homepage](docs/mobile.webp) · [Logistics services](docs/services.webp) · [Product portfolio](docs/portfolio.webp)
+[Mobile homepage](docs/mobile.webp) · [Laptop homepage](docs/laptop.webp) · [Logistics services](docs/services.webp) · [Product portfolio](docs/portfolio.webp) · [Global network](docs/network.webp) · [Supply chain](docs/supply-chain.webp)
+
+The [international design report](docs/NEON-003B-INTERNATIONAL-DESIGN-REPORT.md) includes matched before-and-after views, design decisions and verification results.
 
 ## Implementation
 
-React 19, TypeScript and Vite power the page. Tailwind CSS and scoped component styles handle layout and reduced motion. The design uses Lucide React, Manrope and Inter. The fonts, original SVG mark and 16 WebP illustrations load locally. The hero keeps its last photo visible as a new slide loads. Catalogue photos load as their grids approach the viewport.
+React 19, TypeScript and Vite power the page. Tailwind CSS and scoped component styles handle layout and reduced motion. The white and orange design uses Lucide React icons, Manrope headings and Inter body text. The fonts, original SVG mark and 16 WebP illustrations load locally. The hero keeps its last photo visible as a new slide loads. Catalogue photos load as their grids approach the viewport.
 
 - `src/App.tsx` assembles the sections and routes enquiries to the shared form.
 - `src/components/` contains layout, catalogue, operations, network and contact views.
@@ -86,7 +96,7 @@ React 19, TypeScript and Vite power the page. Tailwind CSS and scoped component 
 - `tests/homepage.mjs` runs the browser checks.
 - `scripts/offline.mjs` converts the production build into the local HTML preview.
 
-## Deployment and submission
+## Future deployment and submission
 
 For static hosting, run `npm run build` and upload the **contents of dist/**. The Vite build uses relative asset paths so it can run under a repository subdirectory. The included `netlify.toml` sets Node 24, the build command and the publish directory for a Netlify project. Once a public address exists, use an absolute image URL for the Open Graph preview in `index.html`.
 
