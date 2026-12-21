@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import assert from 'node:assert/strict'
 import { log } from 'node:console'
-import { env } from 'node:process'
+import { argv, env } from 'node:process'
 import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
@@ -532,8 +532,9 @@ const launchOptions = {
 const browser = await chromium.launch(launchOptions)
 let server
 try {
-  if (!env.BASE_URL) server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
-  const baseURL = env.BASE_URL || server.resolvedUrls.local[0]
+  const target = argv.includes('--offline') ? new URL('../Open-Neon.html', import.meta.url).href : env.BASE_URL
+  if (!target) server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+  const baseURL = target || server.resolvedUrls.local[0]
   const context = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(10_000)
