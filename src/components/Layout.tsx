@@ -71,6 +71,33 @@ export function Header({ enquire }: { enquire: Enquire }) {
   }, [])
 
   useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 959px)')
+    const bar = header.current
+    const nav = bar?.querySelector('nav')
+    let wasMobile = mobile.matches
+    const onBreakpoint = (event: Event) => {
+      // A disappearing control can lose focus before the media-query change fires.
+      if (wasMobile === mobile.matches) return
+      wasMobile = mobile.matches
+      const focused = event.target instanceof HTMLElement ? event.target : document.activeElement
+      if (mobile.matches) {
+        if (nav?.contains(focused)) toggle.current?.focus({ preventScroll: true })
+      } else {
+        setOpen(false)
+        if (focused === toggle.current) {
+          nav?.querySelector<HTMLAnchorElement>('a[aria-current]')?.focus({ preventScroll: true })
+        }
+      }
+    }
+    mobile.addEventListener('change', onBreakpoint)
+    bar?.addEventListener('focusout', onBreakpoint)
+    return () => {
+      mobile.removeEventListener('change', onBreakpoint)
+      bar?.removeEventListener('focusout', onBreakpoint)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!open) return
     const closeOutside = (event: Event) => {
       if (!header.current?.contains(event.target as Node)) setOpen(false)
