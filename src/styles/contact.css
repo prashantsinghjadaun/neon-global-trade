@@ -129,7 +129,7 @@
   font-weight: 550;
 }
 .context-line button,
-.local-entries :is(button, a) {
+.local-entries button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -138,7 +138,7 @@
   color: var(--color-primary);
 }
 .context-line button,
-.local-entries a {
+.local-entries .download-entry {
   margin-left: auto;
 }
 .local-entries {
@@ -153,10 +153,15 @@
   padding-block: 12px;
   border-top: 1px solid var(--color-stroke);
 }
-.local-entries button {
+.local-entries > p {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.local-entries button:last-child {
   color: #af3127;
 }
-.local-entries :is(button, a):hover,
+.local-entries button:hover,
 .context-line button:hover {
   background: #fff0e5;
 }

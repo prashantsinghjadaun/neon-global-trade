@@ -119,6 +119,98 @@ async function checkMobile(page) {
   await dialog.waitFor({ state: 'hidden' })
 }
 
+const draft = {
+  fullName: 'Test Buyer',
+  company: 'Example Trading',
+  email: 'buyer+orders@example.com',
+  country: 'India',
+  requirement: 'Air freight for cotton rolls',
+  message: 'Please quote for ten cartons weighing 100 kg in total.',
+}
+
+async function checkEnquirySync(page, baseURL, errors) {
+  const other = await page.context().newPage()
+  other.setDefaultTimeout(5000)
+  other.on('pageerror', (error) => errors.push(error.message))
+  other.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  const list = other.locator('.local-entries')
+  const note = other.locator('[name=message]')
+  const unsaved = 'Unrelated draft for a separate order'
+  const downloads = []
+  other.on('download', (file) => downloads.push(file.suggestedFilename()))
+  const submitSample = async () => {
+    for (const [name, value] of Object.entries(draft)) {
+      await page.locator(`[name="${name}"]`).fill(value)
+    }
+    await page.locator('#enquiry-form [type=submit]').click()
+  }
+  try {
+    await page.goto(baseURL)
+    await submitSample()
+    await page.locator('.saved').waitFor()
+    const snapshot = await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries'))
+    await other.goto(baseURL)
+    await list.locator('summary').click()
+    await note.fill(unsaved)
+    await page.locator('.local-entries summary').click()
+    await page.getByRole('button', { name: /Delete saved enquiry/ }).click()
+    await list.waitFor({ state: 'detached' })
+    assert.equal(await other.locator('[aria-label^="Download "]').count(), 0)
+    assert.equal(await note.inputValue(), unsaved)
+
+    // A new save must reach the other tab. Remote deletion also clears the confirmation.
+    await submitSample()
+    await page.locator('.saved').waitFor()
+    await list.locator('summary').click()
+    await other.getByRole('button', { name: /Delete saved enquiry/ }).click()
+    await page.locator('.saved').waitFor({ state: 'detached' })
+
+    // Same-document writes emit no storage event. Simulate missed events, then resume.
+    await other.evaluate((value) => {
+      globalThis.localStorage.setItem('neon.enquiries', value)
+      globalThis.dispatchEvent(new globalThis.Event('focus'))
+    }, snapshot)
+    await list.locator('summary').click()
+    // Change storage and invoke the old control in one task, before listeners can run.
+    await list.locator('[aria-label^="Download "]').evaluate((control) => {
+      globalThis.localStorage.removeItem('neon.enquiries')
+      control.click()
+    })
+    await list.waitFor({ state: 'detached' })
+    await other.evaluate((value) => {
+      globalThis.localStorage.setItem('neon.enquiries', value)
+      globalThis.document.dispatchEvent(new globalThis.Event('visibilitychange'))
+    }, snapshot)
+    await list.locator('summary').click()
+    await list.locator('[aria-label^="Download "]').evaluate((control) => {
+      const storage = globalThis.Storage.prototype
+      const original = storage.getItem
+      try {
+        storage.getItem = () => { throw new Error('Read blocked') }
+        control.click()
+      } finally {
+        storage.getItem = original
+      }
+    })
+    await list.waitFor({ state: 'detached' })
+    assert.equal(await other.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), snapshot)
+    assert.deepEqual(downloads, [], 'Stale and unreadable entries cannot be exported')
+    assert.equal(await note.inputValue(), unsaved)
+    // A failed parse must not turn the next save into an overwrite.
+    const unreadable = '{invalid'
+    await page.evaluate((value) => globalThis.localStorage.setItem('neon.enquiries', value), unreadable)
+    await submitSample()
+    await page.getByRole('alert').waitFor()
+    assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), unreadable)
+    assert.equal(await page.locator('[name=message]').inputValue(), draft.message)
+    await page.evaluate(() => globalThis.localStorage.removeItem('neon.enquiries'))
+  } finally {
+    await other.close()
+  }
+}
+
 async function checkQuote(page) {
   const slide = page.locator('#home [data-slide]')
   assert.equal(await slide.getAttribute('data-slide'), '1')
@@ -181,14 +273,6 @@ async function checkQuote(page) {
   await form.locator('[aria-invalid="true"]').first().waitFor()
   assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('neon.enquiries')), null)
 
-  const draft = {
-    fullName: 'Test Buyer',
-    company: 'Example Trading',
-    email: 'buyer+orders@example.com',
-    country: 'India',
-    requirement: 'Air freight for cotton rolls',
-    message: 'Please quote for ten cartons weighing 100 kg in total.',
-  }
   const field = (name) => form.locator(`[name="${name}"]`)
   for (const [name, value] of Object.entries(draft)) await field(name).fill(value)
   for (const bad of ['a,b@example.com', 'buyer@-.com', 'a..b@example.com', 'buyer@local']) {
@@ -239,7 +323,7 @@ async function checkQuote(page) {
   await page.reload()
   await page.locator('.local-entries summary').click()
   const download = page.waitForEvent('download')
-  await page.getByRole('link', { name: /Download .* as JSON/ }).click()
+  await page.getByRole('button', { name: /Download .* as JSON/ }).click()
   const file = await download
   assert.equal(file.suggestedFilename(), 'neon-enquiry.json')
   let json = ''
@@ -399,6 +483,9 @@ try {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
+  log('Testing saved enquiries across tabs')
+  await checkEnquirySync(page, baseURL, errors)
+  await page.goto('about:blank')
   for (const width of widths) {
     log(`Testing ${width}px`)
     await page.setViewportSize({ width, height: width <= 360 ? 740 : 900 })

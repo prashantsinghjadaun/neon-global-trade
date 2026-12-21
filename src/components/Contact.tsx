@@ -1,4 +1,12 @@
-import { useImperativeHandle, useRef, useState, type FormEvent, type Ref } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+  type Ref,
+} from 'react'
 import { ArrowRight, CheckCircle2, Download, HardDrive, Save, Trash2, X } from 'lucide-react'
 import { enquiryTypes, services, type Enquire, type RequestContext } from '../data/trade'
 import {
@@ -22,15 +30,45 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   const [edited, setEdited] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
-  const [entries, setEntries] = useState<Entry[]>(() => {
-    try {
-      return readEntries()
-    } catch {
-      return []
-    }
-  })
+  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const [entries, setEntries] = useState<Entry[]>([])
   const panel = useRef<HTMLDivElement>(null)
+
+  // Synchronise the saved list only. A draft belongs to the tab where it was typed.
+  const showEntries = useCallback((list: Entry[]) => {
+    setEntries(list)
+    setSavedAt((id) => (list.some((item) => item.savedAt === id) ? id : null))
+  }, [])
+
+  const refreshEntries = useCallback(() => {
+    try {
+      const list = readEntries()
+      showEntries(list)
+      return list
+    } catch {
+      // Hide exports we cannot verify. Never write back a failed read.
+      showEntries([])
+      return null
+    }
+  }, [showEntries])
+
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) refreshEntries()
+    }
+    function onVisible() {
+      if (document.visibilityState === 'visible') refreshEntries()
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('focus', refreshEntries)
+    document.addEventListener('visibilitychange', onVisible)
+    refreshEntries()
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('focus', refreshEntries)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refreshEntries])
 
   function focusPanel() {
     panel.current?.focus({ preventScroll: true })
@@ -38,7 +76,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   }
 
   function begin(next: RequestContext) {
-    setSaved(false)
+    setSavedAt(null)
     setShowErrors(false)
     setError('')
     const { topic } = next
@@ -58,7 +96,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   function updateStorage(list: Entry[]) {
     if (list.length) localStorage.setItem(storageKey, JSON.stringify(list))
     else localStorage.removeItem(storageKey)
-    setEntries(list)
+    showEntries(list)
     setError('')
   }
 
@@ -79,7 +117,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
       const entry: Entry = { ...context, ...values, savedAt: new Date().toISOString() }
       for (const key of Object.keys(fields) as Field[]) entry[key] = entry[key].trim()
       updateStorage([entry, ...readEntries()])
-      setSaved(true)
+      setSavedAt(entry.savedAt)
       setContext({ type: 'Business quote' })
       setValues(empty)
       setEdited(false)
@@ -95,10 +133,24 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   function remove(savedAt: string) {
     try {
       updateStorage(readEntries().filter((item) => item.savedAt !== savedAt))
-      if (entries[0]?.savedAt === savedAt) setSaved(false)
     } catch {
       setError('Could not remove this entry. Check browser storage permissions.')
     }
+  }
+
+  function download(id: string) {
+    // Another tab may have removed the record before its storage event arrives.
+    const list = refreshEntries()
+    const entry = list?.find((item) => item.savedAt === id)
+    if (!entry) {
+      setError(list ? 'This enquiry is no longer saved.' : 'Unable to read saved enquiries.')
+      return
+    }
+    setError('')
+    const link = document.createElement('a')
+    link.download = 'neon-enquiry.json'
+    link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(entry, null, 2))
+    link.click()
   }
 
   function field(key: Field) {
@@ -164,7 +216,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
             {shortcuts.map(([value, label, shortLabel]) => (
               <button
                 key={value}
-                aria-pressed={!saved && type === value}
+                aria-pressed={!savedAt && type === value}
                 onClick={() => begin({ type: value })}
               >
                 <span className="shortcut-full">{label}</span>
@@ -175,7 +227,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
           </div>
         </div>
         <div ref={panel} tabIndex={-1} className="enquiry-panel">
-          {saved ? (
+          {savedAt ? (
             <div className="saved" role="status">
               <CheckCircle2 size={38} />
               <h3>Saved on this device</h3>
@@ -240,6 +292,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
           {entries.length > 0 && (
             <details className="local-entries">
               <summary>Saved enquiries on this device ({entries.length})</summary>
+              <p>Deleting an enquiry leaves any downloaded files on this device.</p>
               {entries.map((item) => (
                 <div key={item.savedAt}>
                   <p>
@@ -247,16 +300,13 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
                     <br />
                     <small>{new Date(item.savedAt).toLocaleString()}</small>
                   </p>
-                  <a
+                  <button
+                    className="download-entry"
                     aria-label={`Download ${item.requirement} as JSON`}
-                    download="neon-enquiry.json"
-                    href={
-                      'data:application/json;charset=utf-8,' +
-                      encodeURIComponent(JSON.stringify(item, null, 2))
-                    }
+                    onClick={() => download(item.savedAt)}
                   >
                     <Download size={18} />
-                  </a>
+                  </button>
                   <button
                     aria-label={`Delete saved enquiry for ${item.requirement}`}
                     onClick={() => remove(item.savedAt)}
