@@ -16,10 +16,18 @@ import {
   shortcuts,
   storageKey,
   validate,
+  writeEntries,
   type Entry,
   type Field,
+  type StoredEnquiries,
 } from '../data/enquiry'
 import { Heading } from './Shared'
+
+const readWarnings = {
+  malformed: 'Saved enquiry data is damaged. You can keep it or remove it to save again.',
+  unsupported: 'Saved enquiries use an unsupported format. You can keep them or remove them to save again.',
+  unavailable: 'Browser storage is unavailable. Allow storage for this site and try again.',
+}
 
 export type ContactHandle = { begin: Enquire }
 
@@ -29,27 +37,27 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
   const [emailMismatch, setEmailMismatch] = useState(false)
   const [edited, setEdited] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
-  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState<{ role: 'alert' | 'status'; text: string }>()
   const [savedAt, setSavedAt] = useState<string | null>(null)
-  const [entries, setEntries] = useState<Entry[]>([])
+  const [storage, setStorage] = useState<StoredEnquiries>({ kind: 'absent', entries: [] })
+  const [pendingRemoval, setPendingRemoval] = useState<string | null>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
+  const entries = 'entries' in storage ? storage.entries : []
+  const warning = 'entries' in storage ? '' : readWarnings[storage.kind]
   const panel = useRef<HTMLDivElement>(null)
 
   // Synchronise the saved list only. A draft belongs to the tab where it was typed.
-  const showEntries = useCallback((list: Entry[]) => {
-    setEntries(list)
-    setSavedAt((id) => (list.some((item) => item.savedAt === id) ? id : null))
+  const showEntries = useCallback((next: StoredEnquiries) => {
+    setStorage(next)
+    setSavedAt(id => 'entries' in next && next.entries.some(item => item.savedAt === id) ? id : null)
+    setPendingRemoval(raw => 'raw' in next && next.raw === raw ? raw : null)
+    setFeedback(undefined)
   }, [])
 
   const refreshEntries = useCallback(() => {
-    try {
-      const list = readEntries()
-      showEntries(list)
-      return list
-    } catch {
-      // Hide exports we cannot verify. Never write back a failed read.
-      showEntries([])
-      return null
-    }
+    const next = readEntries()
+    showEntries(next)
+    return next
   }, [showEntries])
 
   useEffect(() => {
@@ -77,8 +85,9 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
 
   function begin(next: RequestContext) {
     setSavedAt(null)
+    setPendingRemoval(null)
     setShowErrors(false)
-    setError('')
+    setFeedback(undefined)
     const { topic } = next
     const service = services.find((item) => item.title === topic)
     const mode = service && 'name' in service ? service.name : undefined
@@ -93,15 +102,32 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
 
   useImperativeHandle(ref, () => ({ begin }))
 
-  function updateStorage(list: Entry[]) {
-    if (list.length) localStorage.setItem(storageKey, JSON.stringify(list))
-    else localStorage.removeItem(storageKey)
-    showEntries(list)
-    setError('')
+  function updateStorage(list: Entry[], failure: string) {
+    if (writeEntries(list) === 'write-failed') {
+      setFeedback({ role: 'alert', text: failure })
+      return false
+    }
+    showEntries({ kind: list.length ? 'valid' : 'absent', entries: list })
+    return true
+  }
+
+  function confirmRemoval() {
+    // Check the exact bytes again, even if another tab's storage event is still queued.
+    const current = refreshEntries()
+    setPendingRemoval(null)
+    if (!('raw' in current) || current.raw !== pendingRemoval) {
+      if ('entries' in current) {
+        setFeedback({ role: 'status', text: 'Saved enquiries changed. Nothing was removed.' })
+      }
+    } else if (updateStorage([], 'Could not remove the unreadable data. Check storage permissions.')) {
+      setFeedback({ role: 'status', text: 'Saved enquiry data removed. You can save your draft now.' })
+    }
+    saveButton.current?.focus({ preventScroll: true })
   }
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    setPendingRemoval(null)
     const email = e.currentTarget.elements.namedItem('email') as HTMLInputElement
     const mismatch = email.validity.typeMismatch
     setEmailMismatch(mismatch)
@@ -113,40 +139,41 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
       target.scrollIntoView({ block: 'center' })
       return
     }
-    try {
-      const entry: Entry = { ...context, ...values, savedAt: new Date().toISOString() }
-      for (const key of Object.keys(fields) as Field[]) entry[key] = entry[key].trim()
-      updateStorage([entry, ...readEntries()])
-      setSavedAt(entry.savedAt)
-      setContext({ type: 'Business quote' })
-      setValues(empty)
-      setEdited(false)
-      setShowErrors(false)
-      focusPanel()
-    } catch {
-      setError(
-        'Could not save this enquiry. Check browser storage permissions or space. Your details are still in the form.',
-      )
+    const current = refreshEntries()
+    if (!('entries' in current)) {
+      setFeedback({ role: 'alert', text: readWarnings[current.kind] + ' Your draft is still here.' })
+      return
     }
+    const entry: Entry = { ...context, ...values, savedAt: new Date().toISOString() }
+    for (const key of Object.keys(fields) as Field[]) entry[key] = entry[key].trim()
+    const failure = 'Could not save this enquiry. Check storage permissions or space. Your draft is still here.'
+    if (!updateStorage([entry, ...current.entries], failure)) return
+    setSavedAt(entry.savedAt)
+    setContext({ type: 'Business quote' })
+    setValues(empty)
+    setEdited(false)
+    setShowErrors(false)
+    focusPanel()
   }
 
   function remove(savedAt: string) {
-    try {
-      updateStorage(readEntries().filter((item) => item.savedAt !== savedAt))
-    } catch {
-      setError('Could not remove this entry. Check browser storage permissions.')
-    }
+    const current = refreshEntries()
+    if (!('entries' in current)) return
+    updateStorage(
+      current.entries.filter(item => item.savedAt !== savedAt),
+      'Could not remove this entry. Check browser storage permissions.',
+    )
   }
 
   function download(id: string) {
     // Another tab may have removed the record before its storage event arrives.
-    const list = refreshEntries()
-    const entry = list?.find((item) => item.savedAt === id)
+    const current = refreshEntries()
+    if (!('entries' in current)) return
+    const entry = current.entries.find(item => item.savedAt === id)
     if (!entry) {
-      setError(list ? 'This enquiry is no longer saved.' : 'Unable to read saved enquiries.')
+      setFeedback({ role: 'alert', text: 'This enquiry is no longer saved.' })
       return
     }
-    setError('')
     const link = document.createElement('a')
     link.download = 'neon-enquiry.json'
     link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(entry, null, 2))
@@ -280,16 +307,39 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
                 </div>
                 {field('requirement')}
                 {field('message')}
-                <button className="btn btn-primary full" type="submit">
+                <button ref={saveButton} className="btn btn-primary full" type="submit">
                   Save enquiry locally <Save size={18} />
                 </button>
               </form>
             </>
           )}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
+          {(warning || feedback) && (
+            <div className="storage-note">
+              <p id="storage-message" role={feedback?.role ?? 'alert'}>
+                {pendingRemoval !== null
+                  ? 'Permanently remove all saved Neon enquiries in this browser, including any readable entries? Your draft and other site data will stay.'
+                  : feedback?.text ?? warning}
+              </p>
+              {'raw' in storage && (
+                <div>
+                  <button
+                    type="button"
+                    aria-describedby="storage-message"
+                    onClick={() => {
+                      setFeedback(undefined)
+                      setPendingRemoval(pendingRemoval === null ? storage.raw : null)
+                    }}
+                  >
+                    {pendingRemoval === null ? 'Review removal' : 'Cancel'}
+                  </button>
+                  {pendingRemoval !== null && (
+                    <button type="button" aria-describedby="storage-message" onClick={confirmRemoval}>
+                      Confirm removal
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
           {entries.length > 0 && (
             <details className="local-entries">

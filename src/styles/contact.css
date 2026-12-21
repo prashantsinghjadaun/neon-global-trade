@@ -145,6 +145,29 @@
 .local-entries .download-entry {
   margin-left: auto;
 }
+.storage-note {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-indicator);
+  background: var(--color-cloud);
+  font-size: 14px;
+}
+.storage-note > div {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.storage-note button {
+  min-height: 44px;
+  color: var(--color-primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.storage-note button + button {
+  color: #b42819;
+}
 .local-entries {
   margin-top: 20px;
 }

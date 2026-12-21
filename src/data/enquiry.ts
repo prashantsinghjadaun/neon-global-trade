@@ -1,4 +1,4 @@
-import type { RequestContext } from './trade'
+import { cargoTypes, enquiryTypes, modes, type RequestContext } from './trade'
 
 export const fields = {
   fullName: { label: 'Full name', autoComplete: 'name', limit: 100 },
@@ -57,19 +57,54 @@ export function validate(key: Field, value: string, emailMismatch = false) {
   return ''
 }
 
-export function readEntries(): Entry[] {
-  const list: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-  if (
-    !Array.isArray(list) ||
-    !list.every(
-      (row) =>
-        row &&
-        typeof row.savedAt === 'string' &&
-        typeof row.type === 'string' &&
-        Object.keys(fields).every((k) => typeof row[k] === 'string'),
-    )
-  ) {
-    throw new Error('Invalid saved enquiry data')
+export type StoredEnquiries =
+  | { kind: 'absent' | 'valid'; entries: Entry[] }
+  | { kind: 'malformed' | 'unsupported'; raw: string }
+  | { kind: 'unavailable' }
+
+function isEntry(value: unknown): value is Entry {
+  if (!value || typeof value !== 'object') return false
+  const row = value as Partial<Entry>
+  const route = row.route
+  return (
+    typeof row.savedAt === 'string' && Number.isFinite(Date.parse(row.savedAt)) &&
+    enquiryTypes.some(type => type === row.type) &&
+    (Object.keys(fields) as Field[]).every(key => typeof row[key] === 'string') &&
+    (row.topic === undefined || typeof row.topic === 'string') &&
+    (row.productCategory === undefined || typeof row.productCategory === 'string') &&
+    (row.cargoType === undefined || cargoTypes.some(type => type === row.cargoType)) &&
+    (route === undefined || (
+      route !== null && modes.some(mode => mode.name === route.mode) &&
+      typeof route.origin === 'string' && typeof route.destination === 'string'
+    ))
+  )
+}
+
+export function readEntries(): StoredEnquiries {
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(storageKey)
+  } catch {
+    return { kind: 'unavailable' }
   }
-  return list
+  if (raw === null) return { kind: 'absent', entries: [] }
+
+  let list: unknown
+  try {
+    list = JSON.parse(raw)
+  } catch {
+    return { kind: 'malformed', raw }
+  }
+  if (!Array.isArray(list) || !list.every(isEntry)) return { kind: 'unsupported', raw }
+  return { kind: 'valid', entries: list }
+}
+
+export function writeEntries(entries: Entry[]): 'written' | 'write-failed' {
+  try {
+    if (entries.length) localStorage.setItem(storageKey, JSON.stringify(entries))
+    else localStorage.removeItem(storageKey)
+    return 'written'
+  } catch {
+    return 'write-failed'
+  }
 }

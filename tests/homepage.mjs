@@ -10,6 +10,7 @@ import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
 import { checkLabels } from './labels.mjs'
 import { checkMixedInput, checkTouch } from './mixed-input.mjs'
+import { checkRecovery } from './storage-recovery.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
@@ -540,6 +541,8 @@ try {
   })
   log('Testing saved enquiries across tabs')
   await checkEnquirySync(page, baseURL, errors)
+  log('Testing storage recovery and concurrent changes')
+  await checkRecovery(page, baseURL, draft, errors)
   await page.goto('about:blank')
   for (const width of widths) {
     log(`Testing ${width}px`)
