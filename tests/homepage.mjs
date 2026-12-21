@@ -10,6 +10,7 @@ import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
 import { checkHeroFailures } from './hero-failures.mjs'
 import { checkLabels } from './labels.mjs'
+import { checkLogoTargets } from './logo-targets.mjs'
 import { checkMenuResize } from './menu-resize.mjs'
 import { checkMixedInput, checkTouch } from './mixed-input.mjs'
 import { checkRecovery } from './storage-recovery.mjs'
@@ -586,6 +587,11 @@ try {
   await page.locator('footer').waitFor()
   await page.evaluate(() => globalThis.document.fonts.ready)
   await checkMenuResize(page)
+  log('Testing header and footer home links')
+  await page.goto('about:blank')
+  await page.goto(baseURL)
+  await page.locator('footer').waitFor()
+  await checkLogoTargets(page)
   await page.goto('about:blank')
   log('Testing catalogue dialogs and logistics stages on short and full-height screens')
   for (const [width, height] of [[320, 568], [390, 844], [640, 360], [844, 390], [1440, 900]]) {

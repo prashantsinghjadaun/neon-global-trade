@@ -22,12 +22,18 @@
 }
 .wordmark {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   font-size: 32px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.055em;
+}
+/* Extend the footer link into existing whitespace without moving the artwork or copy. */
+footer .wordmark {
+  padding-block: 12px;
+  margin-block: -12px;
 }
 .wordmark img {
   width: 40px;
