@@ -53,13 +53,13 @@
   content: '';
   position: absolute;
   height: 2px;
-  background: var(--color-orange);
+  background: var(--color-indicator);
   inset: auto 0 3px;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 180ms ease;
 }
-.topbar nav :is([aria-current], a:hover)::after {
+.topbar nav a[aria-current]::after {
   transform: scaleX(1);
 }
 .header-action svg {
@@ -108,8 +108,10 @@
     font-size: 16px;
     border-top: 1px solid var(--color-stroke);
   }
-  .topbar a[aria-current]::after {
-    display: none;
+  .topbar nav a::after {
+    width: 3px;
+    height: 20px;
+    inset: calc(50% - 10px) auto auto -10px;
   }
   .menu-toggle {
     display: grid;

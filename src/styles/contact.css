@@ -41,7 +41,7 @@
   transform: translateX(-8px);
 }
 .shortcuts [aria-pressed='true'] {
-  border-color: var(--color-orange);
+  border-color: var(--color-indicator);
 }
 .enquiry-panel {
   background: white;
@@ -86,13 +86,16 @@
   font-size: 16px;
   padding: 11px 12px;
   font-weight: 400;
-  border: 1px solid #aba9a3;
+  border: 1px solid var(--color-control);
   border-radius: 3px;
   margin-top: 6px;
   background: white;
 }
 #enquiry-form :is(input, select) {
   height: 47px;
+}
+#enquiry-form :is(input, select, textarea):where(:hover) {
+  border-color: var(--color-muted);
 }
 #enquiry-form :is(input, select, textarea):focus {
   outline: 2px solid var(--color-primary);
@@ -292,7 +295,7 @@ footer .shell {
     text-align: center;
     font-size: 14px;
     line-height: 1.3;
-    border: 1px solid #aba9a3;
+    border: 1px solid var(--color-control);
     border-radius: 3px;
   }
   .shortcuts button:nth-child(-n + 2) {
@@ -301,6 +304,7 @@ footer .shell {
   .shortcuts button[aria-pressed='true'] {
     border-color: currentColor;
     background: #fff0e5;
+    box-shadow: inset 0 -2px currentColor;
   }
   .enquiry-panel {
     padding: 22px 16px;

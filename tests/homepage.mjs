@@ -5,6 +5,7 @@ import { env } from 'node:process'
 import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkContrast } from './contrast.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
@@ -557,6 +558,12 @@ try {
       await page.locator('footer').waitFor()
       await page.evaluate(() => globalThis.document.fonts.ready)
       await checkQuote(page)
+    }
+    if ([320, 390, 1440].includes(width)) {
+      await page.goto('about:blank')
+      await page.goto(baseURL)
+      await page.locator('footer').waitFor()
+      await checkContrast(page, width)
     }
     assert.deepEqual(errors, [], 'Browser errors')
   }

@@ -93,11 +93,11 @@
 @media (min-width: 840px) {
   .service-card[data-active='true'] {
     color: var(--color-primary);
-    border-top-color: var(--color-orange);
+    border-top-color: var(--color-indicator);
   }
 
   .service-card[data-active='true'] .service-icon {
-    color: var(--color-orange);
+    color: var(--color-indicator);
   }
 
   .service-card[data-active='true'] .catalogue-arrow {
@@ -134,7 +134,7 @@
 }
 
 .product-filters button[aria-pressed='true'] {
-  border-color: var(--color-orange);
+  border-color: var(--color-indicator);
   color: var(--color-ink);
 }
 

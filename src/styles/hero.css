@@ -191,7 +191,7 @@
   position: absolute;
   inset: auto 0 3px;
   height: 3px;
-  background: var(--color-orange);
+  background: var(--color-indicator);
   transform: scaleX(0);
   transition: transform 180ms;
 }
@@ -219,7 +219,7 @@
   align-items: center;
   column-gap: var(--icon-gap);
   padding: 9px var(--inset);
-  border: 1px solid #c6c3bd;
+  border: 1px solid var(--color-control);
   border-radius: 4px;
   background: white;
   font-size: 15px;
@@ -233,9 +233,13 @@
   grid-row: span 2;
   color: var(--color-muted);
 }
+.control:hover {
+  border-color: var(--color-muted);
+}
 .control:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px #ff6b152e;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 .control:has([aria-invalid='true']) {
   border-color: #b42819;
@@ -285,7 +289,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid #c6c3bd;
+  border: 1px solid var(--color-control);
   background: white;
 }
 .swap svg {
