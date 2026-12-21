@@ -9,6 +9,7 @@ import { checkContrast } from './contrast.mjs'
 import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
 import { checkLabels } from './labels.mjs'
+import { checkMixedInput, checkTouch } from './mixed-input.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
@@ -442,6 +443,7 @@ async function checkDiscovery(page, width) {
   await services.nth(1).focus()
   assert.equal(await services.nth(1).getAttribute('data-active'), 'true')
   if (width > 840) {
+    await services.nth(1).evaluate(el => el.blur())
     await services.first().hover()
     assert.equal(await services.first().getAttribute('data-active'), 'true')
     const photo = services.first().locator('.service-photo')
@@ -490,8 +492,10 @@ async function checkDiscovery(page, width) {
 
 async function checkNetwork(page, reduced) {
   assert.match(await page.locator('#network figcaption').innerText(), /illustrative/i)
+  await page.locator('[data-party="Buyer"] button').press('Shift+Tab')
   for (const party of ['Buyer', 'Supplier', 'Partnership']) {
-    await page.locator(`[data-party="${party}"] button`).focus()
+    await page.keyboard.press('Tab')
+    assert.ok(await page.locator(`[data-party="${party}"] button`).evaluate(el => el.matches(':focus-visible')))
     const trace = page.locator(`[data-trace="${party}"]`)
     const signal = await trace.locator('.route-signal').evaluate(
       (el) => globalThis.getComputedStyle(el).animationName,
@@ -515,12 +519,13 @@ async function checkAccessibility(page) {
   )
 }
 
-const browser = await chromium.launch({
+const launchOptions = {
   // Restricted desktops can run all renderer tasks in a single test process.
   args: env.PW_SINGLE_PROCESS
     ? ['--single-process', '--no-zygote', '--disable-gpu', '--in-process-gpu']
     : [],
-})
+}
+const browser = await chromium.launch(launchOptions)
 let server
 try {
   if (!env.BASE_URL) server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -584,13 +589,37 @@ try {
       return root.scrollWidth - root.clientWidth
     }), 0, `Horizontal overflow at ${width}×${height}`)
   }
+  log('Testing mixed keyboard and pointer previews')
+  for (const reducedMotion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('about:blank')
+    await page.goto(baseURL)
+    await page.locator('footer').waitFor()
+    await checkMixedInput(page)
+  }
   log('Testing normal motion and history navigation')
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await checkFragments(page, baseURL, 1440)
   await checkNetwork(page, false)
   await page.setViewportSize({ width: 390, height: 844 })
   await checkFragments(page, baseURL, 390)
   assert.deepEqual(errors, [], 'Browser errors')
+  // A separate launch keeps touch emulation isolated in single-process Chromium.
+  log('Testing touch activation')
+  const touchBrowser = await chromium.launch(launchOptions)
+  try {
+    const touch = await touchBrowser.newPage({
+      hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce',
+    })
+    touch.on('pageerror', (error) => errors.push(error.message))
+    touch.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    await touch.goto(baseURL)
+    await checkTouch(touch)
+    assert.deepEqual(errors, [], 'Touch browser errors')
+  } finally {
+    await touchBrowser.close()
+  }
   log('Homepage checks passed.')
 } finally {
   await server?.close()

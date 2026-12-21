@@ -77,9 +77,13 @@
   box-shadow: 0 0 0 6px #ff6b153d;
 }
 
-.network-layout:has([data-party='Buyer']:is(:hover, :focus-within)) [data-trace='Buyer'],
-.network-layout:has([data-party='Supplier']:is(:hover, :focus-within)) [data-trace='Supplier'],
-.network-layout:has([data-party='Partnership']:is(:hover, :focus-within)) [data-trace='Partnership'] {
+/* Hover owns the map only while no option has visible keyboard focus. */
+.network-layout:has([data-party='Buyer'] :focus-visible) [data-trace='Buyer'],
+.network-layout:has([data-party='Supplier'] :focus-visible) [data-trace='Supplier'],
+.network-layout:has([data-party='Partnership'] :focus-visible) [data-trace='Partnership'],
+.network-layout:not(:has(:focus-visible)):has([data-party='Buyer']:hover) [data-trace='Buyer'],
+.network-layout:not(:has(:focus-visible)):has([data-party='Supplier']:hover) [data-trace='Supplier'],
+.network-layout:not(:has(:focus-visible)):has([data-party='Partnership']:hover) [data-trace='Partnership'] {
   --point-background: var(--color-orange);
   --point-text: var(--color-ink);
   --signal: follow-route 900ms ease-out;

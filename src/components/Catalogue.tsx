@@ -46,9 +46,15 @@ function ServiceList({ onView }: BrowseProps) {
             key={item.title}
             className="service-card"
             data-active={preview === item.image}
-            onPointerEnter={() => setPreview(item.image)}
+            onPointerEnter={() => {
+              // Incidental hover must not replace the preview Enter will open.
+              if (!images.ref.current?.querySelector(':focus-visible')) setPreview(item.image)
+            }}
             onFocus={() => setPreview(item.image)}
-            onClick={() => onView(item)}
+            onClick={() => {
+              setPreview(item.image)
+              onView(item)
+            }}
             aria-haspopup="dialog"
           >
             <span className="service-photo">
