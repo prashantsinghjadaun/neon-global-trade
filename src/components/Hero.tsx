@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -11,11 +11,15 @@ import {
 import { cargoTypes, modes, type CargoType, type Enquire } from '../data/trade'
 import { Photo } from './Shared'
 
+type RouteHandle = { requestQuote: () => void }
+
 function RouteForm({
+  ref,
   enquire,
   index,
   select,
 }: {
+  ref: Ref<RouteHandle>
   enquire: Enquire
   index: number
   select: (index: number) => void
@@ -36,11 +40,11 @@ function RouteForm({
           : '',
   }
 
-  function proceed(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    // Both submit buttons read this draft. Only the hero accepts an unplanned route.
-    const isQuote = (e.nativeEvent as SubmitEvent).submitter?.id === 'request-quote'
-    const general = isQuote && !origin && !destination
+  // Start enquiry is the sole form submitter, including implicit Enter submissions.
+  useImperativeHandle(ref, () => ({ requestQuote: () => proceed('quote') }))
+
+  function proceed(action: 'route' | 'quote') {
+    const general = action === 'quote' && !origin && !destination
     if (!general && (errors.origin || errors.destination)) {
       setInvalid(true)
       document.getElementById(errors.origin ? 'origin' : 'destination')?.focus()
@@ -85,7 +89,10 @@ function RouteForm({
     <form
       className="shell route-panel"
       id="route-form"
-      onSubmit={proceed}
+      onSubmit={(event) => {
+        event.preventDefault()
+        proceed('route')
+      }}
       noValidate
       aria-label="Trade enquiry"
     >
@@ -139,6 +146,7 @@ function RouteForm({
 }
 
 export function Hero({ enquire }: { enquire: Enquire }) {
+  const route = useRef<RouteHandle>(null)
   const [index, setIndex] = useState(0)
   const current = modes[index]
   // Keep the previous photo visible until a newly requested slide has loaded.
@@ -173,7 +181,12 @@ export function Hero({ enquire }: { enquire: Enquire }) {
               </div>
             </div>
             <div className="hero-actions flex">
-              <button className="btn btn-primary" id="request-quote" type="submit" form="route-form">
+              <button
+                className="btn btn-primary"
+                id="request-quote"
+                type="button"
+                onClick={() => route.current?.requestQuote()}
+              >
                 Request a quote <ArrowRight size={19} />
               </button>
               <a className="text-link" href="#services">
@@ -225,7 +238,7 @@ export function Hero({ enquire }: { enquire: Enquire }) {
         </div>
       </div>
       <div className="route-band">
-        <RouteForm enquire={enquire} index={index} select={select} />
+        <RouteForm ref={route} enquire={enquire} index={index} select={select} />
       </div>
     </section>
   )

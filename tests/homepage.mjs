@@ -211,6 +211,52 @@ async function checkEnquirySync(page, baseURL, errors) {
   }
 }
 
+async function checkRouteSubmission(page) {
+  const origin = page.locator('#origin')
+  const destination = page.locator('#destination')
+  const start = page.getByRole('button', { name: 'Start enquiry' })
+  const shipment = page.locator('.context-line')
+  const notes = page.locator('[name=message]')
+  const air = page.getByRole('radio', { name: 'Air' })
+  await air.press('Space')
+  await page.getByLabel('Cargo type').selectOption('Fragile goods')
+  await notes.fill('Keep upright during loading.')
+
+  // Prepare a shipment first, so a rejected edit must leave the contact draft intact.
+  const actions = [() => origin.press('Enter'), () => destination.press('Enter'), () => start.click()]
+  for (const submit of actions) {
+    for (const [from, to] of [['Oslo', 'Tokyo'], ['Hanoi', 'Delhi']]) {
+      await origin.fill(from)
+      await destination.fill(to)
+      await submit()
+      assert.deepEqual(await shipment.allTextContents(), [`Air · ${from} → ${to}`, 'Cargo · Fragile goods'])
+      assert.equal(await page.locator('[name=requirement]').inputValue(), 'Air freight')
+    }
+    for (const [from, to, invalid] of [
+      ['', '', 'origin'], ['Oslo', '', 'destination'],
+      ['', 'Tokyo', 'origin'], ['Oslo', 'oslo', 'destination'],
+    ]) {
+      await origin.fill(from)
+      await destination.fill(to)
+      await submit()
+      assert.equal(
+        await page.locator('#' + invalid + '[aria-invalid="true"]:focus').count(),
+        1,
+        'Start enquiry and Enter must both validate the route and focus the first error',
+      )
+      assert.ok(await page.locator('#' + invalid + '-error').isVisible())
+      assert.deepEqual(await shipment.allTextContents(), ['Air · Hanoi → Delhi', 'Cargo · Fragile goods'])
+    }
+  }
+  await origin.fill('')
+  await destination.fill('')
+  await page.getByRole('button', { name: 'Request a quote', exact: true }).press('Enter')
+  assert.deepEqual(await shipment.allTextContents(), ['Cargo · Fragile goods'])
+  assert.equal(await page.locator('[name=requirement]').inputValue(), 'Air freight')
+  assert.equal(await notes.inputValue(), 'Keep upright during loading.')
+  assert.ok(await air.isChecked())
+}
+
 async function checkQuote(page) {
   const slide = page.locator('#home [data-slide]')
   assert.equal(await slide.getAttribute('data-slide'), '1')
@@ -505,6 +551,11 @@ try {
         await page.goto('about:blank')
         await page.goto(baseURL)
       }
+      await checkRouteSubmission(page)
+      await page.goto('about:blank')
+      await page.goto(baseURL)
+      await page.locator('footer').waitFor()
+      await page.evaluate(() => globalThis.document.fonts.ready)
       await checkQuote(page)
     }
     assert.deepEqual(errors, [], 'Browser errors')
