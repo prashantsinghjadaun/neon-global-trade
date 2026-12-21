@@ -1,12 +1,16 @@
 # NEON-004 · Prioritised improvement backlog
 
-**Baseline** `6aba6e4` · **Open** 0 P0, 3 P1, 6 P2, 2 P3. These are proposals for later authorisation. No fixes were applied. Estimates cover a focused change and its regression check. Paths use `src/components/`, `src/styles/` and `src/data/` unless otherwise stated.
+**After NEON-005** · 0 P0, 0 P1, 6 P2 and 2 P3 open. The [refinement report](NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) covers the three closed findings.
+
+**NEON-004 baseline** `6aba6e4` · 0 P0, 3 P1, 6 P2, 2 P3. Estimates cover a focused change and its regression check. Paths use `src/components/`, `src/styles/` and `src/data/` unless otherwise stated.
 
 ## P0 · Critical
 
 None confirmed. The single homepage, all 17 sections and the core local journeys are intact. The lack of verified testimonials and the local-only enquiry model are disclosed constraints. No emergency correction was necessary.
 
-## P1 · Highest impact
+## P1 · Closed in NEON-005
+
+N4-01 (`5a6c2be`), N4-02 (`a59d79d`) and N4-03 (`5aa865f`) passed regression checks. The descriptions below preserve the original evidence and acceptance criteria.
 
 ### N4-01 · Remove stale downloads across tabs
 
@@ -52,7 +56,7 @@ Use a stronger shared stroke for controls and a deeper selection indicator. Pres
 
 ## Recommended sequence
 
-1. **NEON-005 · 4–8 h.** Start with N4-01 and N4-02. Capture two-tab deletion and implicit submission in `tests/homepage.mjs` before correcting them. Finish with N4-03 and compare the same control states against the baseline.
+1. **NEON-005 · Complete.** N4-01 through N4-03 are closed.
 2. **NEON-006 · 4.5–8 h.** Address N4-04 and N4-05 first on short screens, then N4-06 and N4-08 for keyboard and mixed-input consistency.
 3. **NEON-007 · 3–6 h plus 1–2 h optional.** Use the storage boundary from N4-01 for N4-07. Test N4-09 with controlled image failures. Take N4-10 and N4-11 only if time permits. Reserve separate time for physical devices, browser zoom, screen-reader and cross-browser review.
 
