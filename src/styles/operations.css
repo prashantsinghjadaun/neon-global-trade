@@ -61,6 +61,7 @@
 .sourcing-benefits p,
 .document-list p,
 .trade-copy {
+  text-wrap: pretty;
   margin-top: 5px;
   font-size: 15px;
   line-height: 1.6;
@@ -89,6 +90,7 @@
   margin-bottom: 16px;
 }
 .sourcing-benefits p {
+  text-wrap: balance;
   margin-top: 9px;
 }
 .trade-pair {
@@ -104,6 +106,9 @@
   inset: 0 auto 0 50%;
   border-left: 1px solid var(--color-stroke);
 }
+.document-list {
+  --icon-gap: 13px;
+}
 .document-list details {
   border-top: 1px solid var(--color-stroke);
 }
@@ -113,7 +118,7 @@
 .document-list summary {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: var(--icon-gap);
   padding-block: 17px;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -134,7 +139,7 @@
   transform: rotate(45deg);
 }
 .document-list p {
-  margin: -5px 20px 18px 33px;
+  margin: -5px 20px 18px calc(20px + var(--icon-gap));
 }
 .trade-checks li + li {
   margin-top: 20px;
@@ -249,6 +254,7 @@
   font-size: 15px;
 }
 .chain-detail p {
+  text-wrap: pretty;
   min-height: 2lh;
   align-content: center;
 }
@@ -422,9 +428,11 @@
   .sourcing-benefits p {
     margin-top: 5px;
   }
+  .document-list {
+    --icon-gap: 10px;
+  }
   .document-list summary {
     font-size: 15px;
-    gap: 10px;
   }
   .trade-copy {
     font-size: 15px;

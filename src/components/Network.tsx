@@ -63,8 +63,8 @@ export function Network({ enquire }: { enquire: Enquire }) {
         <div className="about-intro">
           <Heading label="About us" title="Why businesses choose Neon" />
           <p>
-            Neon helps international buyers and suppliers plan purchases, prepare trade documents
-            and arrange freight from collection to delivery.
+            Before you commit to an order, compare supplier terms, check what the quote covers
+            and agree on who handles each stage of delivery.
           </p>
         </div>
         <ul className="about-points">

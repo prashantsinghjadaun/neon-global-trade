@@ -34,17 +34,17 @@ export const benefits = [
   {
     icon: ShieldCheck,
     title: 'Supplier checks',
-    copy: 'Review the supplier details and references we can verify and flag any gaps.',
+    copy: 'We check supplier details and references, then flag any gaps.',
   },
   {
     icon: Scale,
     title: 'Comparable offers',
-    copy: 'Compare supplier prices, lead times and order terms across product categories.',
+    copy: 'Compare prices, lead times and terms across product categories.',
   },
   {
     icon: MessagesSquare,
     title: 'Direct communication',
-    copy: 'Keep supplier questions, changes and purchasing decisions in one shared record.',
+    copy: 'Keep questions, agreed changes and order decisions in one place.',
   },
 ]
 
@@ -187,12 +187,12 @@ export const approach = [
   {
     icon: ListChecks,
     title: 'Clear project scope',
-    copy: 'A purchase brief can specify quantities, delivery dates and who approves the sample.',
+    copy: 'Agree on quantities, delivery dates and who approves the sample before placing an order.',
   },
   {
     icon: Globe2,
     title: 'Global trade connections',
-    copy: 'We coordinate buyer, supplier and freight conversations across borders.',
+    copy: 'We connect buyers and suppliers with freight providers on the proposed route.',
   },
   {
     icon: PackageCheck,
@@ -202,7 +202,7 @@ export const approach = [
   {
     icon: MessagesSquare,
     title: 'Transparent updates',
-    copy: 'If a sailing changes, we can explain the delay and share revised dates and costs.',
+    copy: 'If a sailing changes, we explain how it affects delivery dates and costs.',
   },
   {
     icon: Scale,
@@ -212,6 +212,6 @@ export const approach = [
   {
     icon: Handshake,
     title: 'Consistent coordination',
-    copy: 'For a factory pickup, we can pass the supplier’s carton count and loading slot to the carrier.',
+    copy: 'We confirm the carton count and loading slot with the supplier and carrier before collection.',
   },
 ]

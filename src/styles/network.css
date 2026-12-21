@@ -11,6 +11,7 @@
 }
 
 .network-figure figcaption {
+  text-wrap: pretty;
   color: var(--color-muted);
   font-size: 13px;
   line-height: 1.55;
@@ -125,6 +126,7 @@
 .about-intro > p,
 .about-points p,
 .review-invite p:not(.eyebrow) {
+  text-wrap: pretty;
   color: var(--color-muted);
   font-size: 15px;
 }
@@ -132,7 +134,6 @@
 .network-options p,
 .about-points p {
   margin-top: 7px;
-  text-wrap: pretty;
 }
 
 .about-intro {

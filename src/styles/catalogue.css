@@ -85,6 +85,7 @@
 .service-name > span {
   display: block;
   color: var(--color-muted);
+  text-wrap: balance;
   font: 440 clamp(14px, 1.06vw, 16px)/1.4 var(--font-sans);
   letter-spacing: -0.01em;
   margin-top: 5px;
@@ -246,6 +247,10 @@
   background: white;
 }
 
+.close-dialog:focus-visible {
+  outline-offset: 0;
+}
+
 .close-dialog:hover {
   background: var(--color-cloud);
 }
@@ -279,6 +284,7 @@
 
 .detail-body p:not(.eyebrow),
 .detail-body li {
+  text-wrap: pretty;
   font-size: 15px;
   color: var(--color-muted);
 }
@@ -398,6 +404,10 @@
   .product-filters button {
     font-size: 14px;
     margin: 0;
+  }
+
+  .product-filters button:focus-visible {
+    outline-offset: -7px;
   }
 
   .product-filters button[aria-pressed='true'] {

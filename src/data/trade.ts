@@ -97,7 +97,7 @@ export const services = [
   {
     ...modes[1],
     title: modes[1].service,
-    scope: 'Urgent and high-value shipments',
+    scope: 'Urgent and high‑value shipments',
     summary:
       'Plan flights and ground handling around your delivery deadline and the size of each piece.',
     details: [
