@@ -1,6 +1,8 @@
 # NEON-004 · Prioritised improvement backlog
 
-**After NEON-006** · 0 P0, 0 P1, 2 P2 and 2 P3 open. See the [NEON-005 reliability report](NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) and [NEON-006 interaction report](NEON-006-INTERACTION-ACCESSIBILITY-REPORT.md).
+**After NEON-007** · 0 P0, 0 P1, 0 P2 and 0 P3 open. All 11 findings are closed. The original evidence and acceptance criteria are retained below.
+
+[NEON-005 reliability](NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) · [NEON-006 interaction](NEON-006-INTERACTION-ACCESSIBILITY-REPORT.md) · [NEON-007 resilience](NEON-007-RESILIENCE-REPORT.md)
 
 **NEON-004 baseline** `6aba6e4` · 0 P0, 3 P1, 6 P2, 2 P3. Estimates cover a focused change and its regression check. Paths use `src/components/`, `src/styles/` and `src/data/` unless otherwise stated.
 
@@ -47,24 +49,28 @@ N4-04 (`b5ccb84`), N4-05 (`f693d74`), N4-06 (`ec87f57`) and N4-08 (`4013b61`) pa
 | **N4-06** · 16 · `Contact.tsx`, `field` | In Chromium's accessibility tree an empty submission changed the field name from “Full name” to “Full name This field is required.” The description repeated the error. | Put the error outside an explicitly associated label. Retain the description and first-error focus. Assert a stable name and one error description before and after validation to reduce repetition. | 0.5–1 h · Low, label association |
 | **N4-08** · 03, 13 · `Catalogue.tsx`, `network.css` | At 1440 × 900, focus Air then hover Land. The preview shows Land while Enter opens Air. Focus Buyer and hover Supplier and two map labels light up. | Give visible keyboard focus precedence for previews until pointer activation. Verify one matching highlight, correct activation and reduced motion with both inputs. | 1–2 h · Low, hover responsiveness |
 
-## P2 · Open
+## P2 · Closed in NEON-007
+
+N4-07 (`348cad8`) and N4-09 (`658368b`) passed the production and offline recovery tests.
 
 | ID · section and source | Observed problem and evidence | Proposed change, benefit and acceptance check | Effort · regression risk |
 | --- | --- | --- | --- |
 | **N4-07** · 16 · `enquiry.ts`, `Contact.tsx` | With deliberately malformed JSON in `neon.enquiries`, the list appeared empty and repeated valid saves blamed permissions or space. The original bytes and draft survived. | Distinguish unreadable data from blocked storage. Explain recovery and require an explicit choice before clearing anything. Test malformed data, blocked writes and retry without losing valid records or drafts. | 2–4 h · Medium, accidental deletion |
 | **N4-09** · 02 · `Hero.tsx`, `Shared.tsx` | In a controlled failed request for `air.webp`, the Air headline appeared above the ship. Returning from Land left the truck visible. All shipped images decoded normally. | Keep the previous image during loading, switch to a mode-specific fallback on failure and allow retry. Simulate failure, recovery and rapid switching. Keep quote mode, visible image and accessible text consistent. | 1–2 h · Medium, loading and transition timing |
 
-## P3 · Optional
+## P3 · Closed in NEON-007
+
+N4-10 (`c7cd1e2`) and N4-11 (`831a2d1`) passed the breakpoint and interaction target checks.
 
 | ID · section and source | Evidence and proposed outcome | Effort · regression risk |
 | --- | --- | --- |
 | **N4-10** · 01 · `Layout.tsx`, `header.css` | Open the phone menu at 390 px, resize to 1280 and return to 390. The menu reappears expanded. Reset the disclosure when entering desktop layout and verify focus and Escape on return. This avoids an unexpected overlay after resizing. | 0.5–1 h · Low, focus on breakpoint changes |
 | **N4-11** · 01, 17 · `Shared.tsx`, `header.css` | At 320 px both logo links measure 89 × 24 px. At 390 they measure 98 × 27 px. Enlarge only the vertical hit area toward 44 px for easier tapping. Check header height and separation from neighbouring actions. | 0.5–1 h · Low, header spacing |
 
-## Recommended sequence
+## Completion record
 
 1. **NEON-005 · Complete.** N4-01 through N4-03 are closed.
 2. **NEON-006 · Complete.** N4-04, N4-05, N4-06 and N4-08 are closed.
-3. **NEON-007 · 3–6 h plus 1–2 h optional.** Use the storage boundary from N4-01 for N4-07. Test N4-09 with controlled image failures. Take N4-10 and N4-11 only if time permits. Reserve separate time for physical devices, browser zoom, screen-reader and cross-browser review.
+3. **NEON-007 · Complete.** N4-07, N4-09, N4-10 and N4-11 are closed.
 
-For each authorised phase, retain the [baseline checks](NEON-004-BASELINE-REPORT.md#verification-at-the-baseline), compare the [desktop](desktop.webp) and [mobile](mobile.webp) references, and recheck initial image transfer if loading changes. Estimates exclude external review and platform availability.
+See the [baseline checks](NEON-004-BASELINE-REPORT.md#verification-at-the-baseline) and original [desktop](desktop.webp) and [mobile](mobile.webp) references. Physical devices, browser zoom, screen readers and other browsers remain outside the completed Chromium verification.
