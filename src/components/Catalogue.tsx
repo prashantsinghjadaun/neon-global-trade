@@ -146,20 +146,22 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
         }}
       >
         <div className="detail-layout">
-          <button
-            className="close-dialog"
-            onClick={() => dialog.current?.close()}
-            aria-label="Close details"
-          >
-            <X size={21} />
-          </button>
+          <div className="detail-header">
+            <p className="eyebrow">{group ?? 'Logistics services'}</p>
+            <button
+              className="close-dialog"
+              onClick={() => dialog.current?.close()}
+              aria-label="Close details"
+            >
+              <X size={21} />
+            </button>
+          </div>
           {selection && (
             <>
               <div className="detail-photo">
                 <Photo image={selection.image} alt={selection.alt} className={selection.image} />
               </div>
               <div className="detail-body">
-                <p className="eyebrow">{group ?? 'Logistics services'}</p>
                 <h2 id="detail-title">{selection.title}</h2>
                 <p>{selection.summary}</p>
                 <h3>What to include in your enquiry</h3>

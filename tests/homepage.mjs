@@ -6,6 +6,7 @@ import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkContrast } from './contrast.mjs'
+import { checkDialogs } from './dialogs.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
@@ -566,6 +567,18 @@ try {
       await checkContrast(page, width)
     }
     assert.deepEqual(errors, [], 'Browser errors')
+  }
+  log('Testing catalogue dialogs on short and full-height screens')
+  for (const [width, height] of [[320, 568], [390, 844], [640, 360], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(baseURL)
+    await page.locator('footer').waitFor()
+    await page.evaluate(() => globalThis.document.fonts.ready)
+    await checkDialogs(page)
+    assert.equal(await page.evaluate(() => {
+      const root = globalThis.document.documentElement
+      return root.scrollWidth - root.clientWidth
+    }), 0, `Horizontal overflow at ${width}×${height}`)
   }
   log('Testing normal motion and history navigation')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
