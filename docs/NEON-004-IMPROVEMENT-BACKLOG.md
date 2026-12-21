@@ -1,6 +1,6 @@
 # NEON-004 · Prioritised improvement backlog
 
-**After NEON-005** · 0 P0, 0 P1, 6 P2 and 2 P3 open. The [refinement report](NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) covers the three closed findings.
+**After NEON-006** · 0 P0, 0 P1, 2 P2 and 2 P3 open. See the [NEON-005 reliability report](NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) and [NEON-006 interaction report](NEON-006-INTERACTION-ACCESSIBILITY-REPORT.md).
 
 **NEON-004 baseline** `6aba6e4` · 0 P0, 3 P1, 6 P2, 2 P3. Estimates cover a focused change and its regression check. Paths use `src/components/`, `src/styles/` and `src/data/` unless otherwise stated.
 
@@ -36,15 +36,22 @@ Calculated contrast is 2.35:1 for the contact input border against white and 1.6
 
 Use a stronger shared stroke for controls and a deeper selection indicator. Preserve bright orange brand fills and dark text. Target at least 3:1 against adjacent surfaces for essential boundaries and indicators. Retain a shape cue, check default, focus, error and selected states at 320 and 1440 px, and confirm no layout shift. This helps visitors locate inputs and read selection at a glance.
 
-## P2 · Focused refinements
+## P2 · Closed in NEON-006
+
+N4-04 (`b5ccb84`), N4-05 (`f693d74`), N4-06 (`ec87f57`) and N4-08 (`4013b61`) passed regression checks. The original observations and acceptance criteria follow.
 
 | ID · section and source | Observed problem and evidence | Proposed change, benefit and acceptance check | Effort · regression risk |
 | --- | --- | --- | --- |
 | **N4-04** · 03–04 · `Catalogue.tsx`, `catalogue.css` | At 320 × 568 the warehouse dialog had 107 px of internal scroll. The CTA began at y=582. After scrolling to it, Close moved to y=−74. | Keep a 44 px dismiss control reachable while scrolling. Check the top and bottom at 320 × 568 and 640 × 360, Escape, backdrop dismissal and focus return. Users can exit without retracing their scroll. | 1–2 h · Medium, image or heading overlap |
 | **N4-05** · 10 · `Operations.tsx`, `operations.css` | With the diagram aligned under the header, selecting stage two updated the label but its detail began at y=573 on a 568 px phone and y=582 in 390 px landscape. | Offer a visible, keyboard-operable way to reach the updated detail on short screens. Preserve the stable node positions and live announcement. Verify all eight records without forced scrolling. | 2–3 h · Medium, focus and scroll stability |
 | **N4-06** · 16 · `Contact.tsx`, `field` | In Chromium's accessibility tree an empty submission changed the field name from “Full name” to “Full name This field is required.” The description repeated the error. | Put the error outside an explicitly associated label. Retain the description and first-error focus. Assert a stable name and one error description before and after validation to reduce repetition. | 0.5–1 h · Low, label association |
-| **N4-07** · 16 · `enquiry.ts`, `Contact.tsx` | With deliberately malformed JSON in `neon.enquiries`, the list appeared empty and repeated valid saves blamed permissions or space. The original bytes and draft survived. | Distinguish unreadable data from blocked storage. Explain recovery and require an explicit choice before clearing anything. Test malformed data, blocked writes and retry without losing valid records or drafts. | 2–4 h · Medium, accidental deletion |
 | **N4-08** · 03, 13 · `Catalogue.tsx`, `network.css` | At 1440 × 900, focus Air then hover Land. The preview shows Land while Enter opens Air. Focus Buyer and hover Supplier and two map labels light up. | Give visible keyboard focus precedence for previews until pointer activation. Verify one matching highlight, correct activation and reduced motion with both inputs. | 1–2 h · Low, hover responsiveness |
+
+## P2 · Open
+
+| ID · section and source | Observed problem and evidence | Proposed change, benefit and acceptance check | Effort · regression risk |
+| --- | --- | --- | --- |
+| **N4-07** · 16 · `enquiry.ts`, `Contact.tsx` | With deliberately malformed JSON in `neon.enquiries`, the list appeared empty and repeated valid saves blamed permissions or space. The original bytes and draft survived. | Distinguish unreadable data from blocked storage. Explain recovery and require an explicit choice before clearing anything. Test malformed data, blocked writes and retry without losing valid records or drafts. | 2–4 h · Medium, accidental deletion |
 | **N4-09** · 02 · `Hero.tsx`, `Shared.tsx` | In a controlled failed request for `air.webp`, the Air headline appeared above the ship. Returning from Land left the truck visible. All shipped images decoded normally. | Keep the previous image during loading, switch to a mode-specific fallback on failure and allow retry. Simulate failure, recovery and rapid switching. Keep quote mode, visible image and accessible text consistent. | 1–2 h · Medium, loading and transition timing |
 
 ## P3 · Optional
@@ -57,7 +64,7 @@ Use a stronger shared stroke for controls and a deeper selection indicator. Pres
 ## Recommended sequence
 
 1. **NEON-005 · Complete.** N4-01 through N4-03 are closed.
-2. **NEON-006 · 4.5–8 h.** Address N4-04 and N4-05 first on short screens, then N4-06 and N4-08 for keyboard and mixed-input consistency.
+2. **NEON-006 · Complete.** N4-04, N4-05, N4-06 and N4-08 are closed.
 3. **NEON-007 · 3–6 h plus 1–2 h optional.** Use the storage boundary from N4-01 for N4-07. Test N4-09 with controlled image failures. Take N4-10 and N4-11 only if time permits. Reserve separate time for physical devices, browser zoom, screen-reader and cross-browser review.
 
 For each authorised phase, retain the [baseline checks](NEON-004-BASELINE-REPORT.md#verification-at-the-baseline), compare the [desktop](desktop.webp) and [mobile](mobile.webp) references, and recheck initial image transfer if loading changes. Estimates exclude external review and platform availability.
