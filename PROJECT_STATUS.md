@@ -1,13 +1,18 @@
-# NEON-007 project status
+# NEON-008 · Project status
 
-**Complete locally.** All 11 findings in the [NEON-004 backlog](docs/NEON-004-IMPROVEMENT-BACKLOG.md) are closed. The [NEON-007 report](docs/NEON-007-RESILIENCE-REPORT.md) covers storage recovery, hero image retries, menu resizing and larger Home links. The [NEON-005](docs/NEON-005-FUNCTIONAL-RELIABILITY-REPORT.md) and [NEON-006](docs/NEON-006-INTERACTION-ACCESSIBILITY-REPORT.md) regressions passed on production and offline builds.
+**Complete locally on main.** All [17 homepage sections](REQUIREMENTS_CHECKLIST.md) are present. All [11 audit findings](docs/NEON-004-IMPROVEMENT-BACKLOG.md) remain closed. No confirmed release-blocking defect remains.
 
-The white and orange design retains all 17 sections, the React and TypeScript architecture and the 16 local WebP files.
+[Release-readiness report](docs/NEON-008-RELEASE-READINESS-REPORT.md) · [Run the project](README.md#build-and-verify) · [Documentation](docs/README.md)
 
-**Verified.** TypeScript, ESLint, the Vite production build and the offline export passed. Chromium tests passed against production preview and the regenerated offline file at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Targeted checks also passed at 320 × 568, 390 × 844, 640 × 360, 844 × 390 and 1440 × 900. Initial WebP transfer matched the baseline at both measured sizes. Axe found no violations in 20 tested HTTP states.
+## Verified
 
-See the [design report](docs/NEON-003B-INTERNATIONAL-DESIGN-REPORT.md), [acceptance checklist](REQUIREMENTS_CHECKLIST.md) and [test instructions](README.md#build-and-verify).
+- The catalogue now retains its content when a delayed close event arrives after a rapid reopen. The regression covers the same card and a different card.
+- TypeScript, ESLint, production build, offline generation and both Chromium suites passed. Nine widths, 17 ordered sections and all 16 original photographs passed without horizontal overflow or unexpected browser errors.
+- Initial WebP transfer matched NEON-007 at 462,174 bytes on mobile and 1,060,904 bytes on desktop. Axe reported zero violations on the two initial HTTP layouts tested.
+- The clean installation and build passed on the incoming checkpoint. The dependency graph is unchanged. A Node 24 CI workflow is configured and has no hosted result yet.
 
-**Limitations.** The form saves demonstration entries locally. The network is illustrative. No verified customer reviews or contact endpoint were supplied. Browser testing covered Chromium with emulated touch and accessibility-tree inspection. Offline storage sharing depends on the browser.
+## Limits and remaining review
 
-**Before submission.** Review on physical phones, Safari and Firefox, test zoom and screen-reader use, and repeat the short-screen dialog check flagged in the report. Review the final source and assignment instructions before a separately authorised repository handoff. No new archive, submission, remote publication or deployment was made in this phase.
+Enquiries use unencrypted local storage and sample data. The network is illustrative and no verified reviews were supplied. Firefox and WebKit stopped before page load in this environment. [Manual checks](docs/TESTING.md#manual-checks) remain for Firefox, Safari, physical devices, zoom and screen readers.
+
+**Privacy review required before public sharing.** Git history includes a direct author email. The [report](docs/NEON-008-RELEASE-READINESS-REPORT.md#repository-and-assignment) records the exposure without reproducing the address. History and Git settings are preserved. The project remains local.
