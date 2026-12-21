@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Check, FileText, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, FileText, Plus } from 'lucide-react'
 import {
   benefits,
   chain,
@@ -157,11 +157,24 @@ function SupplyChain() {
                   {name}
                 </span>
               </button>
+              {stage === i && (
+                <a className="chain-jump" href="#chain-detail" aria-label={`View details for ${name}`}>
+                  Details <ArrowDown size={15} />
+                </a>
+              )}
             </li>
           ))}
         </ol>
-        <div id="chain-detail" className="chain-detail" aria-live="polite" aria-atomic="true">
-          <h3>{current.name}</h3>
+        <div
+          id="chain-detail"
+          className="chain-detail"
+          role="region"
+          tabIndex={-1}
+          aria-labelledby="stage-title"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <h3 id="stage-title">{current.name}</h3>
           <p>{current.work}</p>
           <div>
             <span>Typical record</span>

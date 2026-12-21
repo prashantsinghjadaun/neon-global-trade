@@ -6,6 +6,7 @@ import { URL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkContrast } from './contrast.mjs'
+import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
@@ -384,7 +385,7 @@ async function checkQuote(page) {
 }
 
 async function checkLinksAndDialogs(page) {
-  for (const link of await page.locator('header nav a, footer a, main a[href^="#"]').all()) {
+  for (const link of await page.locator('header nav a, footer a, main a[href^="#"]:visible').all()) {
     const hash = await link.getAttribute('href')
     await link.click()
     await page.waitForURL((url) => url.hash === hash)
@@ -568,13 +569,14 @@ try {
     }
     assert.deepEqual(errors, [], 'Browser errors')
   }
-  log('Testing catalogue dialogs on short and full-height screens')
-  for (const [width, height] of [[320, 568], [390, 844], [640, 360], [1440, 900]]) {
+  log('Testing catalogue dialogs and logistics stages on short and full-height screens')
+  for (const [width, height] of [[320, 568], [390, 844], [640, 360], [844, 390], [1440, 900]]) {
     await page.setViewportSize({ width, height })
     await page.goto(baseURL)
     await page.locator('footer').waitFor()
     await page.evaluate(() => globalThis.document.fonts.ready)
     await checkDialogs(page)
+    await checkChain(page)
     assert.equal(await page.evaluate(() => {
       const root = globalThis.document.documentElement
       return root.scrollWidth - root.clientWidth
