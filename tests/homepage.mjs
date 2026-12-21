@@ -8,6 +8,7 @@ import { preview } from 'vite'
 import { checkContrast } from './contrast.mjs'
 import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
+import { checkLabels } from './labels.mjs'
 
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]
 const expectedSections = Array.from({ length: 17 }, (_, i) => String(i + 1))
@@ -577,6 +578,7 @@ try {
     await page.evaluate(() => globalThis.document.fonts.ready)
     await checkDialogs(page)
     await checkChain(page)
+    if (width === 390 || width === 1440) await checkLabels(page)
     assert.equal(await page.evaluate(() => {
       const root = globalThis.document.documentElement
       return root.scrollWidth - root.clientWidth

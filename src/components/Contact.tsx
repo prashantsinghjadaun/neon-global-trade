@@ -157,12 +157,13 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
     const { label, limit, autoComplete } = fields[key]
     const problem = showErrors && validate(key, values[key], emailMismatch)
     const props = {
+      id: 'enquiry-' + key,
       name: key,
       value: values[key],
       autoComplete,
       maxLength: limit,
       required: true,
-      'aria-invalid': !!problem,
+      'aria-invalid': problem ? true : undefined,
       'aria-describedby': problem ? key + '-error' : undefined,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setValues({ ...values, [key]: e.target.value })
@@ -171,8 +172,8 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
       },
     }
     return (
-      <label className={key === 'message' ? 'full' : ''}>
-        {label}
+      <div className={key === 'message' ? 'full' : ''}>
+        <label htmlFor={props.id}>{label}</label>
         {key === 'message' ? (
           <textarea
             {...props}
@@ -191,7 +192,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
             {problem}
           </span>
         )}
-      </label>
+      </div>
     )
   }
 
@@ -261,9 +262,10 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
                 {field('company')}
                 {field('email')}
                 {field('country')}
-                <label>
-                  Enquiry type
+                <div>
+                  <label htmlFor="enquiry-type">Enquiry type</label>
                   <select
+                    id="enquiry-type"
                     name="type"
                     value={type}
                     required
@@ -275,7 +277,7 @@ export function Contact({ ref }: { ref: Ref<ContactHandle> }) {
                       <option key={item}>{item}</option>
                     ))}
                   </select>
-                </label>
+                </div>
                 {field('requirement')}
                 {field('message')}
                 <button className="btn btn-primary full" type="submit">
