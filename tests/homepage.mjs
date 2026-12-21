@@ -8,6 +8,7 @@ import { preview } from 'vite'
 import { checkContrast } from './contrast.mjs'
 import { checkChain } from './chain.mjs'
 import { checkDialogs } from './dialogs.mjs'
+import { checkHeroFailures } from './hero-failures.mjs'
 import { checkLabels } from './labels.mjs'
 import { checkMixedInput, checkTouch } from './mixed-input.mjs'
 import { checkRecovery } from './storage-recovery.mjs'
@@ -592,6 +593,8 @@ try {
       return root.scrollWidth - root.clientWidth
     }), 0, `Horizontal overflow at ${width}×${height}`)
   }
+  log('Testing controlled hero image failures, delays and retries')
+  await checkHeroFailures(page, baseURL)
   log('Testing mixed keyboard and pointer previews')
   for (const reducedMotion of ['reduce', 'no-preference']) {
     await page.emulateMedia({ reducedMotion })

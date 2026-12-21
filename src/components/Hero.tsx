@@ -145,19 +145,28 @@ function RouteForm({
   )
 }
 
+type PhotoState = 'loading' | 'ready' | 'failed' | 'retrying'
+
 export function Hero({ enquire }: { enquire: Enquire }) {
   const route = useRef<RouteHandle>(null)
   const [index, setIndex] = useState(0)
   const current = modes[index]
-  // Keep the previous photo visible until a newly requested slide has loaded.
-  // Previously loaded slides stay mounted for the existing opacity transition.
-  const [photos, setPhotos] = useState([0])
-  function showPhoto(i: number) {
-    setPhotos((loaded) => [i, ...loaded.filter((id) => id !== i)])
+  const [photos, setPhotos] = useState<Partial<Record<number, PhotoState>>>({ 0: 'loading' })
+  const [previous, setPrevious] = useState<number>()
+  const retry = useRef<HTMLButtonElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const photoState = photos[index]
+  const visible = photoState === 'loading' ? previous : index
+
+  // A late result updates only its own slide. Selection alone decides what to show.
+  function markPhoto(i: number, status: PhotoState) {
+    setPhotos((states) => ({ ...states, [i]: status }))
   }
+
   function select(i: number) {
+    if (photoState === 'ready') setPrevious(index)
+    if (!photos[i]) markPhoto(i, 'loading')
     setIndex(i)
-    if (photos.includes(i)) showPhoto(i)
   }
 
   return (
@@ -198,20 +207,45 @@ export function Hero({ enquire }: { enquire: Enquire }) {
         <div className="freight-visual">
           <div className="freight-photos">
             {modes.map(({ image, alt }, i) =>
-              i === index || photos.includes(i) ? (
+              photos[i] && photos[i] !== 'failed' ? (
                 <Photo
                   key={image}
                   image={image}
                   alt={alt}
-                  aria-hidden={i !== photos[0]}
+                  data-visible={i === (visible ?? index)}
+                  aria-hidden={i !== index || photoState !== 'ready'}
                   className={`hero-image ${image}`}
                   loading="eager"
                   fetchPriority="high"
                   onLoad={() => {
-                    if (i === index && !photos.includes(i)) showPhoto(i)
+                    if (i === index && retry.current?.matches(':focus')) {
+                      next.current?.focus({ preventScroll: true })
+                    }
+                    markPhoto(i, 'ready')
                   }}
+                  onError={() => markPhoto(i, 'failed')}
                 />
               ) : null,
+            )}
+            {(photoState === 'failed' || photoState === 'retrying' || visible === undefined) && (
+              <div className="freight-placeholder dark">
+                <current.icon aria-hidden="true" />
+                <p role="status">
+                  {photoState === 'failed'
+                    ? current.service + ' photo unavailable.'
+                    : 'Loading ' + current.service.toLowerCase() + ' photo…'}
+                </p>
+                {photoState !== 'loading' && (
+                  <button
+                    type="button"
+                    ref={retry}
+                    aria-disabled={photoState === 'retrying'}
+                    onClick={() => photoState === 'failed' && markPhoto(index, 'retrying')}
+                  >
+                    Retry photo
+                  </button>
+                )}
+              </div>
             )}
           </div>
           <div className="slide-controls flex items-center">
@@ -231,7 +265,7 @@ export function Hero({ enquire }: { enquire: Enquire }) {
             >
               <ArrowLeft size={20} />
             </button>
-            <button aria-label="Next slide" onClick={() => select((index + 1) % modes.length)}>
+            <button ref={next} aria-label="Next slide" onClick={() => select((index + 1) % modes.length)}>
               <ArrowRight size={20} />
             </button>
           </div>

@@ -25,7 +25,7 @@ export function Photo({
       {...props}
       src={`./images/${image}.webp`}
       alt={alt}
-      onError={() => setFailed(true)}
+      onError={props.onError ?? (() => setFailed(true))}
     />
   )
 }

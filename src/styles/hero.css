@@ -105,8 +105,38 @@
 .hero-image.sea {
   object-position: right center;
 }
-.hero-image[aria-hidden='true'] {
+.hero-image[data-visible='false'] {
   opacity: 0;
+}
+.freight-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px 0 64px 6%;
+  color: white;
+  background: var(--color-ink);
+  font-size: clamp(14px, 1.4vw, 20px);
+  font-weight: 600;
+}
+.freight-placeholder svg {
+  width: clamp(28px, 6vw, 72px);
+  height: auto;
+  color: var(--color-orange);
+}
+.freight-placeholder button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.freight-placeholder button:hover {
+  background: white;
+  color: var(--color-ink);
 }
 .slide-controls {
   position: absolute;
@@ -426,6 +456,9 @@
   }
   .freight-photos {
     clip-path: none;
+  }
+  .freight-placeholder {
+    padding-left: 0;
   }
   .freight-photos::after {
     background: linear-gradient(0deg, #14100cc4, transparent 36%);
