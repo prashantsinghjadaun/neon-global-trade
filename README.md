@@ -6,6 +6,8 @@ A responsive homepage for an import, export and logistics business. The internsh
 | --- | --- |
 | [![Neon desktop homepage with sea freight and a route form](docs/neon-008/desktop.webp)](docs/neon-008/desktop.webp) | [![Mobile layout with menu, freight controls and stacked route fields](docs/neon-008/mobile.webp)](docs/neon-008/mobile.webp) |
 
+[Full desktop page](docs/neon-008b/desktop-full.webp) · [Full mobile page](docs/neon-008b/mobile-full.webp)
+
 **Try a journey.** Select Air, enter two different cities and start an enquiry. Return to Products, filter the catalogue and choose a category. The form keeps the shipment details alongside the new product. Save a sample, download its JSON and delete the entry.
 
 **Use sample data only.** Enquiries stay in unencrypted browser storage. Nothing is sent to Neon. Deleting a record leaves any downloaded copies on the device.
@@ -70,6 +72,6 @@ docs/           Technical notes, reports and screenshots
 
 Chromium passed production and offline tests at nine widths from 320 to 1920 px. Axe found zero violations on the initial HTTP page at 390 and 1440 px. Initial WebP transfer at 360 × 740 was 462,174 bytes across two images. Firefox, Safari, physical devices and screen readers still need manual checks.
 
-[Release evidence](docs/NEON-008-RELEASE-READINESS-REPORT.md) · [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md)
+[Visual comparisons and verification](docs/NEON-008B-MICROSCOPIC-POLISH-REPORT.md) · [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md)
 
 **Author** · Prashant Singh

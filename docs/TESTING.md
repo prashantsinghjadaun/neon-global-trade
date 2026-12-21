@@ -40,12 +40,12 @@ No settings are required on a standard machine.
 | Area | Evidence |
 | --- | --- |
 | Page structure | 17 sections in order, valid anchors, 16 decoded WebPs, page width and clipped controls at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px |
-| Navigation | Direct links and reloads, history, sticky header, mobile menu at 959/960 px, logo targets, keyboard and emulated touch |
+| Navigation | Direct links and reloads, history, sticky header, mobile menu at 959/960 px, short landscape menu and hero actions, logo targets, keyboard and emulated touch |
 | Trade and logistics | Transport selection, swap, Enter validation, cargo and product handoff, filters, service previews, stage details and network highlights |
 | Dialogs | Modal state, focus return, dismissal and scrolling on five screen sizes. At 320 × 568, reopen the same or a different card before the queued close arrives. |
-| Enquiries | Validation, JSON download, deletion, cross-tab changes, blocked writes, malformed data and recovery while retaining the draft |
+| Enquiries | Visible shortcuts and first field on short phones, validation, JSON download, deletion, cross-tab changes, blocked writes, malformed data and recovery while retaining the draft |
 | Accessibility | Axe on the initial page at 390 and 1440 px over HTTP, contrast, computed field names and errors, visible keyboard focus and motion preferences |
-| Failure handling | Two deliberately aborted hero requests are matched by URL and error. The suite checks retry, late responses and unexpected console or page errors. |
+| Failure handling | Two deliberately aborted hero requests are matched by URL and error. The suite checks retry, hero text opacity during slide changes, late responses and unexpected console or page errors. |
 
 The accessibility-tree assertions use Chromium DevTools Protocol. The request-failure assertions also depend on Chromium diagnostics. A browser swap alone would not produce equivalent coverage.
 
@@ -61,4 +61,4 @@ The [verification workflow](../.github/workflows/verify.yml) defines a read-only
 - [ ] On physical iOS and Android phones, rotate the screen, open the keyboard and follow the supply-chain Details link. Check reachability and horizontal scrolling at 200% desktop zoom.
 - [ ] With a screen reader, check navigation landmarks, field errors, stage announcements, dialog names and save confirmation. Try reduced motion.
 
-See the [release report](NEON-008-RELEASE-READINESS-REPORT.md) for measured results and browser limitations.
+See the [visual checks](NEON-008B-MICROSCOPIC-POLISH-REPORT.md) for current results and the [release report](NEON-008-RELEASE-READINESS-REPORT.md) for browser limitations.
