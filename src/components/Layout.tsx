@@ -215,7 +215,9 @@ export function Footer({ enquire }: { enquire: Enquire }) {
           </nav>
         </div>
         <div className="copyright flex items-center justify-between gap-4">
-          <small>© {new Date().getFullYear()} Neon. All rights reserved.</small>
+          <small>
+            © {new Date().getFullYear()} Neon. <span className="whitespace-nowrap">All rights reserved.</span>
+          </small>
           <a href="#home">
             Back to top <ArrowUp size={17} />
           </a>

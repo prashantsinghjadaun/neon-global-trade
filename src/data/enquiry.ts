@@ -12,8 +12,8 @@ export const fields = {
 export const shortcuts = [
   ['Business quote', 'Request a business quote', 'Get a quote'],
   ['Partnership', 'Become a business partner', 'Partner with us'],
-  ['Import', 'Submit an import enquiry', 'Import'],
-  ['Export', 'Submit an export enquiry', 'Export'],
+  ['Import', 'Start an import enquiry', 'Import'],
+  ['Export', 'Start an export enquiry', 'Export'],
   ['General enquiry', 'Contact Neon', 'Contact'],
 ] as const
 

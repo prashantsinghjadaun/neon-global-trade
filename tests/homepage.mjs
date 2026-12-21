@@ -63,6 +63,38 @@ async function checkLayout(page) {
   assert.equal(report.imageCount, 16, 'All distinct WebP photos should decode')
 }
 
+// These compact layouts must expose the next action without a second scroll.
+async function checkCompactControls(page) {
+  const { width, height } = page.viewportSize()
+  const header = (await page.locator('header').boundingBox()).height
+  async function inView(controls, count) {
+    const boxes = await controls.evaluateAll(nodes => nodes.map(node => {
+      const { top, bottom } = node.getBoundingClientRect()
+      return [top, bottom]
+    }))
+    assert.equal(boxes.length, count)
+    for (const [top, bottom] of boxes) {
+      assert.ok(top >= header && bottom <= height && bottom - top >= 44,
+        controls + ' must fit below the header with a 44px target at ' + width + '×' + height)
+    }
+  }
+
+  if (width > height) {
+    await page.evaluate(() => globalThis.scrollTo({ top: 0, behavior: 'instant' }))
+    await inView(page.locator('.hero-actions > *'), 2)
+    if (width === 844) await inView(page.locator('.slide-controls button'), 2)
+    await page.locator('.menu-toggle').press('Enter')
+    await page.locator('#primary').waitFor()
+    await inView(page.locator('#primary a'), 6)
+    await page.keyboard.press('Escape')
+    await page.locator('#primary').waitFor({ state: 'hidden' })
+  }
+
+  await page.locator('#contact').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await inView(page.locator('.shortcuts button'), 5)
+  if (width <= 390) await inView(page.locator('[name=fullName]'), 1)
+}
+
 async function checkFragments(page, baseURL, width) {
   async function aligned(id, active = id) {
     await page.waitForFunction(({ id, active }) => {
@@ -600,6 +632,7 @@ try {
     await page.goto(baseURL)
     await page.locator('footer').waitFor()
     await page.evaluate(() => globalThis.document.fonts.ready)
+    if (width <= 844) await checkCompactControls(page)
     if (width === 320) await checkRapidReopen(page)
     await checkDialogs(page)
     await checkChain(page)
