@@ -1,0 +1,59 @@
+# NEON-004 · Prioritised improvement backlog
+
+**Baseline** `6aba6e4` · **Open** 0 P0, 3 P1, 6 P2, 2 P3. These are proposals for later authorisation. No fixes were applied. Estimates cover a focused change and its regression check. Paths use `src/components/`, `src/styles/` and `src/data/` unless otherwise stated.
+
+## P0 · Critical
+
+None confirmed. The single homepage, all 17 sections and the core local journeys are intact. The lack of verified testimonials and the local-only enquiry model are disclosed constraints. No emergency correction was necessary.
+
+## P1 · Highest impact
+
+### N4-01 · Remove stale downloads across tabs
+
+**16 · Business enquiry** · `Contact.tsx` · 2–4 h · Medium risk to drafts and confirmation state.
+
+Save a sample in tab A, open the saved list in tab B, then delete in A. On returning to B, storage was empty but the displayed JSON link still contained the sample email until reload. This reproduced on local HTTP and in the offline preview.
+
+Refresh saved entries on storage changes and when a tab becomes active. Recheck availability before exporting. Preserve unsaved fields and clear obsolete confirmations. Verify in two tabs that deletion removes the row and export, while an unrelated draft survives. This makes the shared-device deletion guidance reliable.
+
+### N4-02 · Give Enter the same validation as Start enquiry
+
+**02 · Trade enquiry** · `Hero.tsx`, `RouteForm.proceed` · 1–2 h · Medium risk to general quotes and route handoff.
+
+With both locations empty, pressing Enter in Origin opened a general Sea freight quote. Clicking Start enquiry flagged Origin. The earlier external submit button receives the implicit submission and can clear a previous route.
+
+Make Start enquiry the default form action. Reserve the empty-route exception for an explicit Request a quote action. Test Enter from each field with empty, partial, identical and valid locations. Check that invalid input preserves the previous route, and that the explicit general quote still works. This prevents unintended changes to a prepared shipment.
+
+### N4-03 · Increase form and selection visibility
+
+**01, 02, 04, 16 · Navigation, route, filters and contact** · `src/index.css`, `header.css`, `hero.css`, `catalogue.css`, `contact.css` · 1–2 h · Low risk to visual hierarchy.
+
+Calculated contrast is 2.35:1 for the contact input border against white and 1.63:1 for the route border against its warm background. Thin orange indicators reach 2.64:1 on the warm surface and 2.85:1 on white. Axe did not flag these visual risks.
+
+Use a stronger shared stroke for controls and a deeper selection indicator. Preserve bright orange brand fills and dark text. Target at least 3:1 against adjacent surfaces for essential boundaries and indicators. Retain a shape cue, check default, focus, error and selected states at 320 and 1440 px, and confirm no layout shift. This helps visitors locate inputs and read selection at a glance.
+
+## P2 · Focused refinements
+
+| ID · section and source | Observed problem and evidence | Proposed change, benefit and acceptance check | Effort · regression risk |
+| --- | --- | --- | --- |
+| **N4-04** · 03–04 · `Catalogue.tsx`, `catalogue.css` | At 320 × 568 the warehouse dialog had 107 px of internal scroll. The CTA began at y=582. After scrolling to it, Close moved to y=−74. | Keep a 44 px dismiss control reachable while scrolling. Check the top and bottom at 320 × 568 and 640 × 360, Escape, backdrop dismissal and focus return. Users can exit without retracing their scroll. | 1–2 h · Medium, image or heading overlap |
+| **N4-05** · 10 · `Operations.tsx`, `operations.css` | With the diagram aligned under the header, selecting stage two updated the label but its detail began at y=573 on a 568 px phone and y=582 in 390 px landscape. | Offer a visible, keyboard-operable way to reach the updated detail on short screens. Preserve the stable node positions and live announcement. Verify all eight records without forced scrolling. | 2–3 h · Medium, focus and scroll stability |
+| **N4-06** · 16 · `Contact.tsx`, `field` | In Chromium's accessibility tree an empty submission changed the field name from “Full name” to “Full name This field is required.” The description repeated the error. | Put the error outside an explicitly associated label. Retain the description and first-error focus. Assert a stable name and one error description before and after validation to reduce repetition. | 0.5–1 h · Low, label association |
+| **N4-07** · 16 · `enquiry.ts`, `Contact.tsx` | With deliberately malformed JSON in `neon.enquiries`, the list appeared empty and repeated valid saves blamed permissions or space. The original bytes and draft survived. | Distinguish unreadable data from blocked storage. Explain recovery and require an explicit choice before clearing anything. Test malformed data, blocked writes and retry without losing valid records or drafts. | 2–4 h · Medium, accidental deletion |
+| **N4-08** · 03, 13 · `Catalogue.tsx`, `network.css` | At 1440 × 900, focus Air then hover Land. The preview shows Land while Enter opens Air. Focus Buyer and hover Supplier and two map labels light up. | Give visible keyboard focus precedence for previews until pointer activation. Verify one matching highlight, correct activation and reduced motion with both inputs. | 1–2 h · Low, hover responsiveness |
+| **N4-09** · 02 · `Hero.tsx`, `Shared.tsx` | In a controlled failed request for `air.webp`, the Air headline appeared above the ship. Returning from Land left the truck visible. All shipped images decoded normally. | Keep the previous image during loading, switch to a mode-specific fallback on failure and allow retry. Simulate failure, recovery and rapid switching. Keep quote mode, visible image and accessible text consistent. | 1–2 h · Medium, loading and transition timing |
+
+## P3 · Optional
+
+| ID · section and source | Evidence and proposed outcome | Effort · regression risk |
+| --- | --- | --- |
+| **N4-10** · 01 · `Layout.tsx`, `header.css` | Open the phone menu at 390 px, resize to 1280 and return to 390. The menu reappears expanded. Reset the disclosure when entering desktop layout and verify focus and Escape on return. This avoids an unexpected overlay after resizing. | 0.5–1 h · Low, focus on breakpoint changes |
+| **N4-11** · 01, 17 · `Shared.tsx`, `header.css` | At 320 px both logo links measure 89 × 24 px. At 390 they measure 98 × 27 px. Enlarge only the vertical hit area toward 44 px for easier tapping. Check header height and separation from neighbouring actions. | 0.5–1 h · Low, header spacing |
+
+## Recommended sequence
+
+1. **NEON-005 · 4–8 h.** Start with N4-01 and N4-02. Capture two-tab deletion and implicit submission in `tests/homepage.mjs` before correcting them. Finish with N4-03 and compare the same control states against the baseline.
+2. **NEON-006 · 4.5–8 h.** Address N4-04 and N4-05 first on short screens, then N4-06 and N4-08 for keyboard and mixed-input consistency.
+3. **NEON-007 · 3–6 h plus 1–2 h optional.** Use the storage boundary from N4-01 for N4-07. Test N4-09 with controlled image failures. Take N4-10 and N4-11 only if time permits. Reserve separate time for physical devices, browser zoom, screen-reader and cross-browser review.
+
+For each authorised phase, retain the [baseline checks](NEON-004-BASELINE-REPORT.md#verification-at-the-baseline), compare the [desktop](desktop.webp) and [mobile](mobile.webp) references, and recheck initial image transfer if loading changes. Estimates exclude external review and platform availability.
