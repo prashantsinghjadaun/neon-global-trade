@@ -45,3 +45,36 @@ export async function checkDialogs(page) {
     }
   }
 }
+
+// A native close event is queued. The next activation may arrive before it is delivered.
+export async function checkRapidReopen(page) {
+  const warehouse = page.locator('.service-card').nth(3)
+  const product = page.locator('.product-card').first()
+  for (const [trigger, expected] of [
+    [product, 'Agricultural products'],
+    [warehouse, 'Warehousing & distribution'],
+  ]) {
+    await warehouse.press('Enter')
+    await page.locator('dialog[open] #detail-title').waitFor()
+    const result = await trigger.evaluate(async next => {
+      const dialog = globalThis.document.querySelector('dialog')
+      dialog.scrollTop = dialog.scrollHeight
+      const closed = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }))
+      dialog.querySelector('.close-dialog').click()
+      next.focus()
+      next.click()
+      await closed
+      await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
+      return {
+        modal: dialog.matches(':modal'),
+        title: dialog.querySelector('h2')?.textContent,
+        top: dialog.scrollTop,
+        scrollable: dialog.scrollHeight > dialog.clientHeight,
+      }
+    })
+    assert.deepEqual(result, { modal: true, title: expected, top: 0, scrollable: true })
+    await page.keyboard.press('Escape')
+    await page.locator('dialog #detail-title').waitFor({ state: 'detached' })
+    assert.ok(await trigger.evaluate(el => el.matches(':focus')))
+  }
+}

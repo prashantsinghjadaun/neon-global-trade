@@ -131,6 +131,11 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
   const group = selection && 'group' in selection ? selection.group : undefined
   const dialog = useRef<HTMLDialogElement>(null)
 
+  function openDetails(item: CatalogueItem) {
+    // Even the same card can reopen before its previous close event arrives.
+    setSelection({ ...item })
+  }
+
   useLayoutEffect(() => {
     if (selection) {
       dialog.current?.showModal()
@@ -140,13 +145,16 @@ export function Catalogue({ enquire }: { enquire: Enquire }) {
 
   return (
     <>
-      <ServiceList onView={setSelection} />
-      <Portfolio onView={setSelection} />
+      <ServiceList onView={openDetails} />
+      <Portfolio onView={openDetails} />
       <dialog
         ref={dialog}
         className="detail-dialog"
         aria-labelledby="detail-title"
-        onClose={() => setSelection(undefined)}
+        onClose={(event) => {
+          // A queued close event can belong to the previous selection.
+          if (!event.currentTarget.open) setSelection(undefined)
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close()
         }}

@@ -7,7 +7,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkContrast } from './contrast.mjs'
 import { checkChain } from './chain.mjs'
-import { checkDialogs } from './dialogs.mjs'
+import { checkDialogs, checkRapidReopen } from './dialogs.mjs'
 import { checkHeroFailures } from './hero-failures.mjs'
 import { checkLabels } from './labels.mjs'
 import { checkLogoTargets } from './logo-targets.mjs'
@@ -599,6 +599,7 @@ try {
     await page.goto(baseURL)
     await page.locator('footer').waitFor()
     await page.evaluate(() => globalThis.document.fonts.ready)
+    if (width === 320) await checkRapidReopen(page)
     await checkDialogs(page)
     await checkChain(page)
     if (width === 390 || width === 1440) await checkLabels(page)
