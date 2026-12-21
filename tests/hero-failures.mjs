@@ -41,6 +41,13 @@ export async function checkHeroFailures(page, baseURL) {
     const height = image === 'air' ? await open(390, 'reduce') : await open(320, 'no-preference')
     await (image === 'air' ? next : previous).click()
     await retry.waitFor()
+    // Motion can move the text, but fading it against white loses contrast.
+    const opaque = await hero.locator('.slide-copy').evaluate(el =>
+      el.getAnimations({ subtree: true }).every(animation =>
+        animation.effect.getKeyframes().every(frame => frame.opacity === undefined || Number(frame.opacity) === 1),
+      ),
+    )
+    assert.ok(opaque, 'Keep hero text at full opacity during transport changes')
     assert.ok(await probe.getByRole('radio', { name }).isChecked())
     assert.equal(await photos.getByRole('img').count(), 0)
     assert.equal(await photos.getByRole('status').innerText(), service + ' photo unavailable.')

@@ -131,6 +131,13 @@ footer .wordmark {
     margin-left: auto;
   }
 }
+@media (min-width: 540px) and (max-width: 959px) and (max-height: 450px) {
+  .topbar nav.is-open {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 28px;
+  }
+}
 @media (max-width: 540px) {
   .wordmark {
     font-size: 24px;
