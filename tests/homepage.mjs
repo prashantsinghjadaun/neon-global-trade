@@ -35,6 +35,13 @@ async function checkLayout(page) {
     await Promise.all(images.map((image) => image.decode()))
     await document.fonts.ready
 
+    // This utility appears only in the tests. A release build must not scan fixtures.
+    const probe = document.createElement('div')
+    probe.className = 'z-[91234]'
+    document.body.append(probe)
+    const fixtureZIndex = globalThis.getComputedStyle(probe).zIndex
+    probe.remove()
+
     const clipped = all('h1, h2, h3, h4, h5, h6, button, [role="button"], a[href]')
       .filter((element) => {
         const box = element.getBoundingClientRect()
@@ -52,6 +59,7 @@ async function checkLayout(page) {
         .map((link) => link.getAttribute('href'))
         .filter((hash) => !document.getElementById(decodeURIComponent(hash.slice(1)))),
       overflow: root.scrollWidth - root.clientWidth,
+      fixtureZIndex,
       clipped,
       imageCount: new Set(images.map(img => img.src).filter(src => src.endsWith('.webp'))).size,
     }
@@ -60,6 +68,7 @@ async function checkLayout(page) {
   assert.deepEqual(report.missing, [], 'Missing anchor targets')
   assert.equal(report.overflow, 0, 'Horizontal page overflow')
   assert.deepEqual(report.clipped, [], 'Clipped headings or controls')
+  assert.equal(report.fixtureZIndex, 'auto', 'Tailwind should only scan application sources')
   assert.equal(report.imageCount, 16, 'All distinct WebP photos should decode')
 }
 

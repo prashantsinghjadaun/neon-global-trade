@@ -1,9 +1,13 @@
-@import 'tailwindcss';
+/* Keep builds independent of Git ignore rules and extracted dependency files. */
+@import 'tailwindcss' source(none);
 @import './styles/contact.css';
 @import './styles/operations.css';
 @import './styles/catalogue.css';
 @import './styles/header.css';
 @import './styles/hero.css';
+
+@source '../index.html';
+@source './**/*.{ts,tsx}';
 
 @font-face {
   font-family: Manrope;
