@@ -14,7 +14,9 @@ A responsive homepage for an import, export and logistics business. The internsh
 
 ## Run locally
 
-Use **Node.js 24** and npm from the project root. No account, API key or environment file is required.
+**From the local release ZIP**, extract the whole folder and open `Open-Neon.html`. Keep `public/` beside it. The offline preview needs no server or package installation.
+
+**From source**, use **Node.js 24** and npm from the project root. No account, API key or environment file is required.
 
 ```sh
 npm ci
@@ -72,6 +74,6 @@ docs/           Technical notes, reports and screenshots
 
 Chromium passed production and offline tests at nine widths from 320 to 1920 px. Axe found zero violations on the initial HTTP page at 390 and 1440 px. Initial WebP transfer at 360 × 740 was 462,174 bytes across two images. Firefox, Safari, physical devices and screen readers still need manual checks.
 
-[Visual comparisons and verification](docs/NEON-008B-MICROSCOPIC-POLISH-REPORT.md) · [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md)
+[Final acceptance](docs/NEON-009A-FINAL-ACCEPTANCE-REPORT.md) · [Visual comparisons](docs/NEON-008B-MICROSCOPIC-POLISH-REPORT.md) · [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md)
 
 **Author** · Prashant Singh

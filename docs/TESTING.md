@@ -12,7 +12,7 @@ npm run build
 npm test
 ```
 
-On Linux hosts that need browser libraries, use `npx playwright install --with-deps chromium --only-shell` for the install step. System dependency installation may require administrator access. The build includes `npm run typecheck`. Tests start a Vite preview of `dist/` on a free port at `127.0.0.1` and close it at the end. Rebuild after changing application code.
+On Linux hosts that need browser libraries, use `npx playwright install --with-deps chromium --only-shell` for the install step. System dependency installation may require administrator access. The build includes `npm run typecheck`. Tailwind scans `index.html` and application TypeScript files explicitly. The layout test checks that a utility found only in test code stays out of the build. Tests start a Vite preview of `dist/` on a free port at `127.0.0.1` and close it at the end. Rebuild after changing application code.
 
 ## Offline preview
 
@@ -54,6 +54,8 @@ The accessibility-tree assertions use Chromium DevTools Protocol. The request-fa
 The [verification workflow](../.github/workflows/verify.yml) defines a read-only Ubuntu job with Node 24 on pushes and pull requests. It installs locked dependencies, lints, type-checks and builds, installs Chromium with system libraries and runs the production suite. Offline checks are local. The workflow has been checked locally and has no hosted result yet.
 
 ## Manual checks
+
+See the [NEON-009A checklist](NEON-009A-FINAL-ACCEPTANCE-REPORT.md#candidate-checks-still-pending) for the pending browser, phone, zoom and VoiceOver steps.
 
 - [ ] In Firefox and Safari, load `#products` and `#contact` directly, reload and use Back. Check header clearance, menu focus and Escape.
 - [ ] Switch Sea → Air → Land, try empty and valid routes with Enter, then filter products. Close and immediately reopen a detail dialog. Confirm the right title, scroll position, Close control and return focus.

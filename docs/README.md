@@ -1,6 +1,6 @@
 # Neon documentation
 
-[Project overview](../README.md) · [Current status](../PROJECT_STATUS.md) · [Latest verification](NEON-008B-MICROSCOPIC-POLISH-REPORT.md)
+[Project overview](../README.md) · [Current status](../PROJECT_STATUS.md) · [Final acceptance](NEON-009A-FINAL-ACCEPTANCE-REPORT.md)
 
 ## Review the project
 
@@ -26,3 +26,4 @@ Each report describes its own checkpoint. Use the current guides above for setup
 - [NEON-007 · Failure handling and resilience](NEON-007-RESILIENCE-REPORT.md)
 - [NEON-008 · Repository and release readiness](NEON-008-RELEASE-READINESS-REPORT.md)
 - [NEON-008B · Visual polish and responsive controls](NEON-008B-MICROSCOPIC-POLISH-REPORT.md)
+- [NEON-009A · Local release and manual checks](NEON-009A-FINAL-ACCEPTANCE-REPORT.md)

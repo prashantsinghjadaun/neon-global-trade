@@ -12,5 +12,6 @@ coverage/
 test-results/
 playwright-report/
 Open-Neon.html
+/NEON-FINAL-RELEASE-CANDIDATE.zip
 .cache/
 neon-enquiry*.json
