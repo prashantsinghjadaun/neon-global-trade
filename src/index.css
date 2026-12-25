@@ -136,6 +136,22 @@
   .section {
     padding-block: var(--space);
   }
+  /* Desktop anchors can use the section's top padding. Keep the sticky bar
+     offset on :root and leave normal document spacing and mobile jumps alone. */
+  @media (min-width: 960px) {
+    #about {
+      scroll-margin-top: calc(clamp(8px, 100vh - 760px, 36px) - var(--space));
+    }
+    #products {
+      scroll-margin-top: calc(clamp(4px, 100vh - 828px, 36px) - var(--space));
+    }
+    #services {
+      scroll-margin-top: calc(40px - var(--space));
+    }
+    #contact {
+      scroll-margin-top: calc(clamp(4px, 100vh - 720px, 31px) - var(--space));
+    }
+  }
   .btn {
     display: inline-flex;
     gap: 14px;

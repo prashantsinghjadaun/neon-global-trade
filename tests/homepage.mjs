@@ -104,25 +104,78 @@ async function checkCompactControls(page) {
   if (width <= 390) await inView(page.locator('[name=fullName]'), 1)
 }
 
-async function checkFragments(page, baseURL, width) {
-  async function aligned(id, active = id) {
-    await page.waitForFunction(({ id, active }) => {
-      const { document } = globalThis
-      const top = document.getElementById(id)?.getBoundingClientRect().top
-      const bar = document.querySelector('header')?.getBoundingClientRect().bottom
-      const current = document.querySelector('header [aria-current]')?.getAttribute('href')
-      return Math.abs(top - bar) <= 2 && current === '#' + active
-    }, { id, active })
-  }
+async function waitForLanding(page, id, active = id) {
+  await page.waitForFunction(({ id, active }) => {
+    const { document } = globalThis
+    const section = document.getElementById(id)
+    const bar = document.querySelector('header')?.getBoundingClientRect()
+    if (!section || bar?.top !== 0) return false
+    // All other anchors and every mobile jump must still land flush with the bar.
+    const adjusted = globalThis.innerWidth >= 960 && section.matches('#about, #products, #services, #contact')
+    const margin = adjusted ? parseFloat(globalThis.getComputedStyle(section).scrollMarginTop) : 0
+    const current = document.querySelector('header [aria-current]')?.getAttribute('href')
+    const aligned = Math.abs(section.getBoundingClientRect().top - margin - bar.bottom) <= 2
+    return aligned && (!active || current === '#' + active)
+  }, { id, active })
+}
 
-  for (const id of ['network', 'products', 'contact']) {
+async function checkDesktopLandings(page, baseURL) {
+  await page.goto('about:blank')
+  await page.goto(baseURL)
+  await page.locator('footer').waitFor()
+  await page.evaluate(() => globalThis.document.fonts.ready)
+  // Measure the actual content independently of CSS scroll margins.
+  for (const [height, gaps] of [
+    [900, { about: 36, products: 36, services: 40, contact: 31 }],
+    [809, { about: 36, products: 4, services: 40, contact: 31 }],
+  ]) {
+    await page.setViewportSize({ width: 1440, height })
+    const bar = await page.locator('header').boundingBox()
+    assert.equal(bar.height, 80)
+    for (const [id, gap] of Object.entries(gaps)) {
+      await page.locator(`#primary [href="#${id}"]`).click()
+      await page.waitForURL(url => url.hash === '#' + id)
+      await waitForLanding(page, id)
+      const edge = await page.locator(`#${id} > :first-child`).boundingBox()
+      assert.ok(Math.abs(edge.y - bar.height - gap) <= 2, `Unexpected gap for #${id} at 1440×${height}`)
+      await checkVisibleContent(page, id)
+    }
+  }
+}
+
+async function checkVisibleContent(page, id) {
+  const groups = {
+    about: [['.about-points li', 6], ['#feedback > *', 3]],
+    products: [['.product-filters button', 4], ['.product-card', 8], ['.product-title svg', 8]],
+    services: [['.service-card', 5], ['.service-card[data-active=true] .service-photo', 1]],
+    contact: [
+      ['.shortcuts button', 5],
+      ['#enquiry-form :is(input, select, textarea)', 7],
+      ['#enquiry-form button[type=submit]', 1],
+    ],
+  }
+  for (const [selector, count] of [[`#${id} .heading`, 1], ...groups[id]]) {
+    const visible = await page.locator(selector).evaluateAll(nodes => {
+      const bar = globalThis.document.querySelector('header').getBoundingClientRect()
+      return nodes.filter(node => {
+        const { top, bottom, left, right, width, height } = node.getBoundingClientRect()
+        return width > 0 && height > 0 && left >= 0 && right <= globalThis.innerWidth
+          && top >= bar.bottom && bottom <= globalThis.innerHeight
+      }).length
+    })
+    assert.equal(visible, count, `Expected ${count} fully visible elements for ${selector}`)
+  }
+}
+
+async function checkFragments(page, baseURL, width) {
+  for (const id of ['network', 'about', 'products', 'services', 'contact']) {
     await page.goto('about:blank')
     await page.goto(baseURL + '#' + id)
     await page.locator('footer').waitFor()
     await page.evaluate(() => globalThis.document.fonts.ready)
-    await aligned(id)
+    await waitForLanding(page, id)
     await page.reload()
-    await aligned(id)
+    await waitForLanding(page, id)
   }
   if (width <= 390) {
     const field = await page.locator('[name=fullName]').boundingBox()
@@ -133,20 +186,20 @@ async function checkFragments(page, baseURL, width) {
   const navigate = async (id) => {
     if (width < 960) await page.getByRole('button', { name: 'Open navigation' }).click()
     await page.locator('header nav a[href="#' + id + '"]').click()
-    await aligned(id)
+    await waitForLanding(page, id)
   }
   await navigate('products')
   await navigate('network')
   await page.goBack()
-  await aligned('products')
+  await waitForLanding(page, 'products')
   await page.goForward()
-  await aligned('network')
+  await waitForLanding(page, 'network')
 
   const historyLength = () => page.evaluate(() => globalThis.history.length)
   const count = await historyLength()
   for (const id of ['documents', 'customs', 'quality']) {
     await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-    await aligned(id, 'services')
+    await waitForLanding(page, id, 'services')
   }
   assert.equal(await historyLength(), count)
   assert.equal(new URL(page.url()).hash, '#network')
@@ -436,9 +489,7 @@ async function checkLinksAndDialogs(page) {
     const hash = await link.getAttribute('href')
     await link.click()
     await page.waitForURL((url) => url.hash === hash)
-    const top = await page.locator(hash).evaluate((el) => el.getBoundingClientRect().top)
-    const header = await page.locator('header').boundingBox()
-    assert.ok(Math.abs(top - header.height) <= 2, `Anchor hidden by header: ${hash}`)
+    await waitForLanding(page, hash.slice(1), null)
   }
   for (const summary of await page.locator('.document-list summary').all()) {
     await summary.click()
@@ -623,6 +674,8 @@ try {
     }
     assert.deepEqual(errors, [], 'Browser errors')
   }
+  log('Testing complete desktop landings below the sticky header')
+  await checkDesktopLandings(page, baseURL)
   log('Testing navigation across mobile and desktop breakpoints')
   await page.goto('about:blank')
   await page.goto(baseURL)
