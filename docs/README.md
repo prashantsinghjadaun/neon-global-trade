@@ -27,3 +27,4 @@ Each report describes its own checkpoint. Use the current guides above for setup
 - [NEON-008 · Repository and release readiness](NEON-008-RELEASE-READINESS-REPORT.md)
 - [NEON-008B · Visual polish and responsive controls](NEON-008B-MICROSCOPIC-POLISH-REPORT.md)
 - [NEON-009A · Local release and manual checks](NEON-009A-FINAL-ACCEPTANCE-REPORT.md)
+- [NEON-009D · Navigation alignment and matched screenshots](NEON-009D-NAVIGATION-ALIGNMENT-REPORT.md)

@@ -1,18 +1,19 @@
-# NEON-009A · Local release candidate
+# NEON-009D · Local navigation refinement
 
-**Complete locally on main.** All [17 sections](REQUIREMENTS_CHECKLIST.md) are present. The [11 earlier audit findings](docs/NEON-004-IMPROVEMENT-BACKLOG.md) and rapid dialog reopening remain resolved.
+**Ready for local review on main.** About Us, Products, Services and Contact now land closer to the sticky header on desktop. Home, Global Network, mobile navigation and normal page spacing remain unchanged.
 
-[Final acceptance and manual checks](docs/NEON-009A-FINAL-ACCEPTANCE-REPORT.md) · [Run locally](README.md#run-locally) · [Visual evidence](docs/NEON-008B-MICROSCOPIC-POLISH-REPORT.md)
+[Navigation report and screenshot pairs](docs/NEON-009D-NAVIGATION-ALIGNMENT-REPORT.md) · [Run locally](README.md#run-locally) · [Earlier acceptance and manual checks](docs/NEON-009A-FINAL-ACCEPTANCE-REPORT.md)
 
 ## Verified
 
-- Continued from `745b26b`. Build correction `b0aaa52` limits Tailwind scanning to application sources. Clean and working builds now generate identical offline HTML.
-- Clean installation, TypeScript, ESLint, production build, offline generation and both Chromium suites passed. Full-page renders at all nine widths matched the approved visual baseline. All 16 original photographs and both fonts remain available.
-- Chromium keyboard testing, field descriptions, reduced motion and three simulated zoom layouts passed. Initial WebP transfer remained 462,174 bytes on mobile and 1,060,904 bytes on desktop.
-- The local candidate is `NEON-FINAL-RELEASE-CANDIDATE.zip` in the development root. Extract the whole archive and open `neon-global-trade/Open-Neon.html` with `public/` beside it.
+- All [17 sections](REQUIREMENTS_CHECKLIST.md) remain in order. The [11 prior findings](docs/NEON-004-IMPROVEMENT-BACKLOG.md) and rapid dialog reopening remain resolved.
+- All six destinations were measured at 16 viewport sizes. The requested content fits at the reconstructed 1440 × 809 reference viewport. Shorter screens retain natural scrolling.
+- TypeScript, ESLint, production and offline builds, both Chromium suites and npm audit passed. Desktop and mobile full-page captures matched the previous files. The 16 photos, fonts and JavaScript bundle are unchanged.
 
-## Pending
+## Review and release
 
-Native Safari and Firefox, physical phones, browser-menu zoom and VoiceOver still require manual verification. Hosted CI has no result. Enquiries remain local and unencrypted. The network is illustrative and no verified reviews were supplied.
+Review the local build or the regenerated `Open-Neon.html` beside `public/`. The original `NEON-FINAL-RELEASE-CANDIDATE.zip` remains at NEON-009A and excludes the new alignment.
 
-Klanvision’s final submission instructions and separate candidate authorization are pending. Git history contains a direct email. History and identity are preserved. No publication or submission has taken place.
+Native Safari, Firefox, physical phones, browser-menu zoom and VoiceOver remain manual checks. Enquiries stay in unencrypted local storage. The network is illustrative and no verified reviews were supplied.
+
+The remote repository and public deployment were left untouched. Hosted CI has not run on the local changes. Push, deployment and submission await separate approval. Git history and identity were preserved.
